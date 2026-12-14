@@ -1,0 +1,31 @@
+plant_id,plant_name,state,operator_group,units,mw,avg_age,max_eoh,score,cum_mw_pct
+3406,Johnsonville,TN,Tennessee Valley Authority,16,1088.0,49.0,36505.0,1777.0,3.4
+10745,Midland Cogeneration Venture,MI,Midland Cogeneration Venture,12,1045.1999999999998,34.5,275625.0,1202.0,6.6
+3469,T H Wharton,TX,NRG Energy,8,437.4,51.5,49192.0,751.0,8.0
+8073,Beaver,OR,Portland General Electric Co,6,409.79999999999995,50.0,206750.0,683.0,9.3
+50815,"Odyssey Energy Altura Cogen, LLC",TX,Odyssey Operating Services,6,514.4000000000001,37.0,295191.0,634.0,10.9
+55110,Madison,OH,Duke Energy,8,692.0,24.0,44352.0,554.0,13.0
+2322,Clark (NVE),NV,Berkshire Hathaway Energy,4,370.0,44.0,89505.0,543.0,14.2
+10554,Formosa Utility Venture Ltd,TX,Formosa Plastics Corp,7,534.6,30.142857142857142,211973.0,537.0,15.8
+3494,Permian Basin,TX,Vistra,5,447.0,35.2,51732.0,524.0,17.2
+50006,Linden Cogen Plant,NJ,EFS Cogen Holdings I LLC,5,476.0,32.0,215552.0,508.0,18.7
+50489,PPG Powerhouse C,LA,Westlake 2 US LLC,4,300.6,42.25,255257.0,423.0,19.6
+50216,Watson Cogeneration,CA,ARCO Products Co-Watson,4,328.0,36.25,210012.0,396.0,20.6
+50134,Sycamore Cogeneration,CA,Sycamore Cogeneration Co,4,300.0,37.0,38554.0,370.0,21.6
+3456,Newman,TX,El Paso Electric Co,4,343.0,32.0,252399.0,366.0,22.6
+2847,Tait Electric Generating Station,OH,Kimura Power LLC,5,460.2,22.8,58084.0,350.0,24.1
+2869,West Lorain,OH,Vermillion Power LLC,5,425.0,23.0,97911.0,326.0,25.4
+55270,Jackson Generating Station,MI,CMS Energy,7,439.0,22.0,96162.0,322.0,26.7
+54676,Oyster Creek Unit VIII,TX,Dow Chemical Company-Oyster Creek VIII,3,297.0,30.0,222840.0,297.0,27.7
+50707,JM Shafer Generating Station,CO,"Tri-State G & T Assn, Inc",5,292.5,30.0,87000.0,292.0,28.6
+10436,ExxonMobil Baytown Refinery,TX,Exxon Mobil Refining and Supply Co.,6,201.8,43.166666666666664,411720.0,290.0,29.2
+8059,Comanche (OK),OK,American Electric Power (AEP),2,170.0,51.0,100521.0,289.0,29.7
+55221,Harry L. Oswald,AR,Arkansas Electric Coop Corp,7,389.5,22.0,52228.0,286.0,30.9
+52169,Midway Sunset Cogen,CA,Midway-Sunset Cogeneration Co,3,234.0,35.0,42315.0,273.0,31.7
+7759,Georgetown,IN,AES Corporation,4,340.0,23.75,35328.0,269.0,32.7
+52120,Freeport Energy,TX,Olin Blue Cube Operations,2,189.0,42.0,254604.0,265.0,33.3
+56350,Colorado Bend Energy Center,TX,CER Colorado Bend Energy Partners LP,4,360.0,22.0,92312.0,264.0,34.4
+55718,Dean,MI,DTE Energy,4,357.6,22.0,54340.0,262.0,35.5
+6120,Whitehorn,WA,Puget Sound Energy Inc,2,169.2,43.0,71939.0,243.0,36.1
+10692,ExxonMobil Baytown Turbine,TX,Exxon Mobil Refining and Supply Co.,4,218.0,33.0,294630.0,240.0,36.7
+6074,Greenwood (MO),MO,Evergy,2,142.4,49.0,32193.0,233.0,37.2

@@ -1,0 +1,31 @@
+plant_id,plant_name,state,mw_in_zone,oem,service_holder,service_evidence,source_url
+3406,Johnsonville,TN,1088.0,GE Vernova,,not public,https://www.turbomachinerymag.com/view/tva-s-grid-transformation-pairs-solar-and-natural-gas-to-phase-out-coal
+10745,Midland Cogeneration Venture,MI,1045.2,ABB/Alstom,GE Vernova (GE International),public,https://www.sec.gov/Archives/edgar/data/869905/000095012403000874/k74365exv10w56.txt
+3469,T H Wharton,TX,437.4,GE Vernova,,not public,https://19january2021snapshot.epa.gov/sites/static/files/2015-05/documents/t.h._wharton.pdf
+8073,Beaver,OR,409.8,GE Vernova,,not public,https://www.power-technology.com/?p=170993
+50815,"Odyssey Energy Altura Cogen, LLC",TX,514.4,GE Vernova,,not public,https://www.power-technology.com/data-insights/power-plant-profile-altura-cogeneration-plant-us/
+55110,Madison,OH,692.0,not attributed,,not public,
+2322,Clark (NVE),NV,370.0,Siemens,,not public,https://publicinput.com/Customer/File/Full/cf602b36-7cef-4e9f-ad42-81730f54759b
+10554,Formosa Utility Venture Ltd,TX,534.6,GE Vernova,,not public,https://archive.epa.gov/region6/6pd/air/pd-r/ghg/web/pdf/formosa-gas-turbines-final-permit080114.pdf
+3494,Permian Basin,TX,447.0,not attributed,,not public,
+50006,Linden Cogen Plant,NJ,476.0,GE Vernova,NAES Corporation,public,https://simplify.jobs/p/6f6355df-f98e-4027-9b52-027482898034/Plant-Engineer
+50489,PPG Powerhouse C,LA,300.6,not attributed,,not public,
+50216,Watson Cogeneration,CA,328.0,GE Vernova,Operação integrada ao dono (sem detentor externo localizado),partial,https://www.nsenergybusiness.com/news/newswatson_cogeneration_receives_controls_upgrade_from_ge_energy/
+50134,Sycamore Cogeneration,CA,300.0,not attributed,,not public,
+3456,Newman,TX,343.0,not attributed,,not public,https://www.power-technology.com/data-insights/power-plant-profile-newman-combined-cycle-power-plant-us/
+2847,Tait Electric Generating Station,OH,460.2,GE Vernova,NAES Corporation,public,https://recruiting2.ultipro.com/NAE1000NAES/JobBoard/f858dd65-f751-41a6-add7-7b877e9b6076/OpportunityDetail?opportunityId=66d61201-a5c4-4441-958a-c99beaa9a013
+2869,West Lorain,OH,425.0,GE Vernova,IHI Power Services Corp,public,https://www.power-technology.com/marketdata/power-plant-profile-west-lorain-gas-fired-power-plant-us/
+55270,Jackson Generating Station,MI,439.0,GE Vernova,,not public,https://www.deq.state.mi.us/aps/downloads/SRN/N6626/N6626_SAR_20210303.pdf
+54676,Oyster Creek Unit VIII,TX,297.0,GE Vernova,PSM (Calpine) — histórico de componente,partial,https://www.renewableenergyworld.com/power-grid/emissions-system-in-oyster-creek-power-plant-achieves-5-ppm-nox/
+50707,JM Shafer Generating Station,CO,292.5,GE Vernova,TransCanada Turbines; EthosEnergy (escopos parciais),public,https://tristate.coop/sites/default/files/documents/governance/September%202022%20Minutes-SIGNED.pdf
+10436,ExxonMobil Baytown Refinery,TX,201.8,not attributed,,not public,
+8059,Comanche (OK),OK,170.0,Siemens,,not public,https://applications.deq.ok.gov/permitspublic/storedpermits/4223.pdf
+55221,Harry L. Oswald,AR,389.5,GE Vernova,,not public,https://19january2021snapshot.epa.gov/sites/static/files/2015-05/documents/harry_l._oswald_generating_station_0.pdf
+52169,Midway Sunset Cogen,CA,234.0,GE Vernova,GE Vernova (contratos de upgrade),public,https://www.ge.com/news/press-releases/ge-energy-highlight-its-new-evolution-compressor-frame-be-gas-turbines-power-gen
+7759,Georgetown,IN,340.0,GE Vernova,AES Indiana,public,https://www.power-technology.com/marketdata/power-plant-profile-georgetown-gas-turbine-power-plant-us/
+52120,Freeport Energy,TX,189.0,not attributed,,not public,
+56350,Colorado Bend Energy Center,TX,360.0,GE Vernova,EthosEnergy Group e NAES Corporation,public,https://www.power-technology.com/data-insights/power-plant-profile-colorado-bend-energy-center-us/
+55718,Dean,MI,357.6,GE Vernova,,not public,https://www.deq.state.mi.us/aps/downloads/SRN/B2796/B2796_SAR_20230725.pdf
+6120,Whitehorn,WA,169.2,GE Vernova,,not public,https://nwcleanairwa.gov/wp-content/uploads/2025/10/PSE-Whitehorn-AOP-012R4M2.pdf
+10692,ExxonMobil Baytown Turbine,TX,218.0,not attributed,,not public,
+6074,Greenwood (MO),MO,142.4,GE Vernova,,not public,https://dnr.mo.gov/sites/dnr/files/vfc/2023/06/main/utilicorp-greenwood-energy-center-095-0139-0001.pdf

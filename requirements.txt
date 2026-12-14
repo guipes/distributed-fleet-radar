@@ -1,0 +1,14 @@
+# Fase 1 — fundação de dados
+pandas
+openpyxl
+duckdb
+
+# Fase 2 — painel
+streamlit
+
+# Fase 3 — agente, evals e MCP (instalado em 12 dez 2026)
+langgraph
+langchain-anthropic
+langchain-openai
+mcp
+# langfuse  (opcional: só para enviar os traces dos evals; sem ele, ficam locais)

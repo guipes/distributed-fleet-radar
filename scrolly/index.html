@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distributed Fleet Radar — the fleet nobody mapped whole</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<style>
+  :root{--ink:#1b1734;--mut:#7a7390;--age:#8c41de;--hours:#009999;--grid:#e7e0f4}
+  *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:#fff}
+  .num{font-variant-numeric:tabular-nums}
+  header.intro{max-width:760px;margin:0 auto;padding:64px 20px 30px}
+  header.intro h1{font-size:2rem;line-height:1.15;margin:0 0 12px}
+  header.intro p{color:#3e3a52;font-size:1.05rem;line-height:1.55}
+  .story{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:24px;padding:0 20px}
+  .steps{padding:6vh 0 20vh}
+  .step{min-height:78vh;display:flex;flex-direction:column;justify-content:center;padding:18px 4px}
+  .step .kicker{font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#500a78}
+  .step h2{font-size:1.35rem;line-height:1.25;margin:6px 0 8px}
+  .step p{color:#3e3a52;line-height:1.55;margin:0 0 8px;font-size:.98rem}
+  .step p.note{font-size:.82rem;color:var(--mut);border-left:3px solid var(--grid);padding-left:10px}
+  .step.active h2{color:#1b1734}
+  .graphic{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center}
+  .ghead{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:0 4px 6px}
+  .ghead .gtitle{font-weight:800;font-size:.95rem}
+  #critToggle{border:1px solid #cfc6e4;background:#fff;border-radius:999px;padding:.35rem .8rem;cursor:pointer;font:inherit;font-size:.8rem}
+  #critToggle b{color:var(--hours)} #critToggle.age b{color:var(--age)}
+  svg#chart{width:100%;height:auto;max-height:78vh}
+  .axis text{font-size:11px;fill:#7a7390}.axis line,.axis path{stroke:#e3dcf3}
+  .lbl{font-size:12px;fill:#1b1734}.lbl b{font-weight:800}
+  .annot{font-size:12.5px;fill:#1b1734}.annot.small{font-size:11px;fill:#7a7390}
+  #tooltip{position:fixed;pointer-events:none;background:#1b1734;color:#fff;border-radius:8px;
+    padding:8px 10px;font-size:.78rem;line-height:1.45;opacity:0;max-width:280px;z-index:50}
+  #tooltip .tt{font-weight:800}
+  footer.src{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.94);border-top:1px solid var(--grid);
+    font-size:.75rem;color:#7a7390;padding:6px 14px;z-index:40}
+  section.explore{max-width:1000px;margin:0 auto;padding:40px 20px 120px}
+  section.explore h2{font-size:1.3rem}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+  .filters select,.filters label{font:inherit;font-size:.85rem}
+  .filters select{padding:.35rem .5rem;border:1px solid #cfc6e4;border-radius:8px;background:#fff}
+  .brandbar{height:6px;background:linear-gradient(90deg,#500a78 0 55%,#8c41de 55% 75%,#c8a5ff 75% 90%,#1db44c 90% 100%)}
+  @media (max-width:900px){
+    .story{display:block;padding:0 12px}
+    .graphic{top:0;height:56vh;z-index:1;background:#fff}
+    svg#chart{max-height:50vh}
+    .steps{position:relative;z-index:2;padding-top:8vh}
+    .step{min-height:92vh;justify-content:flex-start}
+    .step .card{background:rgba(255,255,255,.94);border:1px solid var(--grid);border-radius:12px;padding:14px 16px;box-shadow:0 4px 18px rgba(0,0,0,.06)}
+  }
+  @media (min-width:901px){ .step .card{background:transparent} }
+</style></head><body>
+<div class="brandbar"></div>
+<header class="intro">
+  <h1>The fleet nobody mapped whole</h1>
+  <p>A governed dataset of the North American gas turbine fleet in the 4 to 100 MW range, built from public data. Scroll: every dot is one of the same 1,912 machines, from the first chapter to the last.</p>
+</header>
+<main class="story">
+  <div class="steps" id="steps">
+
+    <article class="step" data-step="ch0" data-conclusion="The US Distributed fleet totals 1,912 units, 775 plants and 97.0 GW.">
+      <div class="card"><div class="kicker">Chapter 0 · Opening</div>
+      <h2>The fleet nobody mapped whole</h2>
+      <p>1,912 turbines in operation, spread across 775 plants. No vendor, no operator and no competitor sees this entire fleet at once.</p></div>
+    </article>
+
+    <article class="step" data-step="ch1s1" data-conclusion="512 groups control the fleet; each circle's area is the group's capacity.">
+      <div class="card"><div class="kicker">Chapter 1 · The addressable fleet</div>
+      <h2>512 owners, no map</h2>
+      <p>The 1,912 machines belong to 547 legal entities, consolidated into 512 groups. Each circle is a group, sized by its capacity.</p></div>
+    </article>
+
+    <article class="step" data-step="ch1s2" data-conclusion="The 10 largest groups hold 23.9% of capacity; 324 of the 512 groups have one or two machines.">
+      <div class="card"><div class="kicker">Chapter 1 · The addressable fleet</div>
+      <h2>Service strategy is born fragmented</h2>
+      <p>The 10 largest groups hold only 23.9% of capacity, and 324 of the 512 groups operate one or two machines. Selling service into this segment means visiting not one fleet, but hundreds of small fleets.</p>
+      <p class="note">The asset, therefore, is not the customer list. It is the governed dataset of the entire fleet.</p></div>
+    </article>
+
+    <article class="step" data-step="ch2s1" data-conclusion="By the age ruler, 1,353 units, 71% of the fleet, would appear to be in the service decision zone.">
+      <div class="card"><div class="kicker">Chapter 2 · The heart of the story</div>
+      <h2>Age lies; hours count</h2>
+      <p>By the simple age ruler, 1,353 units, 71% of the fleet, would sit in the service decision zone. It is the reading any spreadsheet produces in an afternoon.</p></div>
+    </article>
+
+    <article class="step" data-step="ch2s2" data-conclusion="By the estimated-hours ruler, 790 units pass the hot-gas-path mark of 24,000 equivalent hours, and 533 pass the major-overhaul mark of 48,000.">
+      <div class="card"><div class="kicker">Chapter 2 · The heart of the story</div>
+      <h2>Two real marks: 790 and 533 units</h2>
+      <p>Crossing the fleet with actual 2024 generation, the hours ruler draws two zones, each tied to a real maintenance milestone: 790 units at or past 24,000 equivalent hours, the hot-gas-path inspection mark, and 533 at or past 48,000, the major-overhaul mark. Of the units age pointed to, 784 leave the first zone (781 with an hours estimate, running a median of 175 hours a year, plus 3 with no estimate); 221 heavy-use young units enter it.</p>
+      <p class="note">Data note: the cross-tab is drawn at the first mark, 24,000 hours: 569 stay, 784 leave, 221 enter, total 790, no residue. The older single cut of 32,000 hours (695 units) was retired on 14 Dec 2026: 32,000 is not a maintenance milestone. Hours are an estimate: the 2024 capacity factor projected over the unit’s life, and they count no starts, so peaker wear is understated.</p></div>
+    </article>
+
+    <article class="step" data-step="ch2s3" data-conclusion="Of the 1,353 in zone by age, 569 stay by hours and 784 leave; of the 559 out by age, 221 enter by hours and 338 stay out.">
+      <div class="card"><div class="kicker">Chapter 2 · The heart of the story</div>
+      <h2>Where each machine goes</h2>
+      <p>The flow between the two rulers: fewer than half of the units age points to remain in the zone when the criterion is actual use.</p></div>
+    </article>
+
+    <article class="step" data-step="ch2s4" data-conclusion="The age reading overstates the first hours zone by about 1.7×, and points at the wrong machines.">
+      <div class="card"><div class="kicker">Chapter 2 · The heart of the story</div>
+      <h2>1.7× overstated, on the wrong machines</h2>
+      <p>1,353 against 790 units. The age ruler's problem is not just size: more than half of the machines it picks are not the ones that will decide.</p></div>
+    </article>
+
+    <article class="step" data-step="ch3s1" data-conclusion="Past the 24,000-hour mark, Duke Energy leads in MW, followed by TVA and Midland; Midland's 12 units are all past the major-overhaul mark; NRG has the oldest hot fleet among the large groups, 47 years.">
+      <div class="card"><div class="kicker">Chapter 3 · Who concentrates it</div>
+      <h2>The opportunity has a name and an address</h2>
+      <p>Weighting the units past the hot-gas-path mark by capacity, Duke Energy leads (31 units, 2,424 MW), followed by TVA (16 units, 1,088 MW, average age 49) and Midland Cogeneration Venture, whose 12 units are all past the major-overhaul mark of 48,000 hours. NRG has the oldest hot fleet among the large groups: 47 years average age.</p></div>
+    </article>
+
+    <article class="step" data-step="ch3s2" data-conclusion="In 247 units the majority owner is not who operates the plant: the commercial target of the decision may be the owner.">
+      <div class="card"><div class="kicker">Chapter 3 · Who concentrates it</div>
+      <h2>The target may be the owner, not the operator</h2>
+      <p>In 247 units of the fleet, the majority owner is a different company from the one operating the plant. A service decision on those machines may be born at the owner's table.</p></div>
+    </article>
+
+    <article class="step" data-step="ch4s1" data-conclusion="Of every 100 MW in the high-hours bands at the top plants, 70 have no manufacturer attributed in a public source.">
+      <div class="card"><div class="kicker">Chapter 4 · Whose machines are these</div>
+      <h2>70% of the zone is still unnamed territory</h2>
+      <p>Each cell is 1% of the high-hours MW at the top 30 plants (the researched set: units at 32,000 estimated hours or more). In 70 of them, no public source names the machine's manufacturer. Unknown, here, is a drawn category, not an empty space.</p></div>
+    </article>
+
+    <article class="step" data-step="ch4s2" data-conclusion="Of the attributed MW: GE Vernova 7,868 MW, ABB 1,045 MW, Siemens 710 MW.">
+      <div class="card"><div class="kicker">Chapter 4 · Whose machines are these</div>
+      <h2>In the known 30%, Siemens is the minority</h2>
+      <p>GE Vernova accounts for 7,868 MW of the 9,623 MW attributed; ABB for 1,045 MW; Siemens for 710 MW. The zone where decisions happen is, in large part, competitor fleet.</p></div>
+    </article>
+
+    <article class="step" data-step="ch4s3" data-conclusion="The 8 identified Siemens units are all inherited Westinghouse W501s, from Clark, Newman and Comanche.">
+      <div class="card"><div class="kicker">Chapter 4 · Whose machines are these</div>
+      <h2>Eight machines tell the story</h2>
+      <p>The 8 Siemens units in the zone are all inherited Westinghouse W501s: Clark, Newman and Comanche, the last being the first PACE plant, from 1973. Capturing service on third-party fleet is not a niche in this market; it is the market.</p></div>
+    </article>
+
+    <article class="step" data-step="ch5" data-conclusion="At the top 30 plants, the service holder is public for 8, partial for 2 and not public for 20.">
+      <div class="card"><div class="kicker">Chapter 5 · Who holds the service today</div>
+      <h2>The contest is already on, plant by plant</h2>
+      <p>Where the contract is public, the pattern repeats: independents such as NAES, IHI and EthosEnergy operating third-party plants, and an OEM holding service even on someone else's machine. In 20 of the 30 plants the contract is not public, and the grid says so instead of hiding it.</p></div>
+    </article>
+
+    <article class="step" data-step="ch6s1" data-conclusion="12 forward signals are recorded with sources; 77 units, 3,729 MW, have a declared retirement year.">
+      <div class="card"><div class="kicker">Chapter 6 · What is already decided</div>
+      <h2>Part of the future is already signed</h2>
+      <p>Twelve forward signals, from regulatory plans to replacement contracts, are recorded with sources. Along the bottom of the timeline, the 77 units with a retirement year declared in the official source.</p></div>
+    </article>
+
+    <article class="step" data-step="ch6s2" data-conclusion="Johnsonville, #1 in the simple ranking, was only half retired: TVA retired 6 of the 16 legacy units in 2025 and decided in November 2025 to keep the other 10 in operation.">
+      <div class="card"><div class="kicker">Chapter 6 · What is already decided</div>
+      <h2>The ranking's #1 came back, in part</h2>
+      <p>Johnsonville led priority under the simple criterion. TVA retired six of the sixteen legacy units in 2025 and installed their partial replacement, but on 7 November 2025 it decided to keep units 1-10 in continued operation, with no deadline, in response to load growth. Without the signals layer, the plant would have been written off as closed, or visited as if nothing had happened.</p></div>
+    </article>
+
+    <article class="step" data-step="ch6s3" data-conclusion="42 units past the 24,000-hour mark, 2,978 MW, sit under plant-level signals; JM Shafer, Clark and Permian Basin have open decision windows.">
+      <div class="card"><div class="kicker">Chapter 6 · What is already decided</div>
+      <h2>And there are open windows, with dates</h2>
+      <p>JM Shafer has a replacement proposed in an open regulatory plan; Clark has retirement in testimony for 2033/34, with years of runway for the life-extension decision; Permian Basin expands without retiring the old units. That is 42 units past the 24,000-hour mark, 2,978 MW, under plant-level signals.</p></div>
+    </article>
+
+    <article class="step" data-step="ch7" data-conclusion="Past the 24,000-hour mark, the fleet concentrates in Texas, 7.7 GW, California, 3.6 GW, and Michigan, 2.6 GW.">
+      <div class="card"><div class="kicker">Chapter 7 · Geography</div>
+      <h2>The hours map is the service-coverage map</h2>
+      <p>Texas concentrates 131 units and 7.7 GW past the hot-gas-path mark; California, 99 and 3.6 GW; Michigan, 42 and 2.6 GW. Because service execution is local, this map is also the map of where service capacity needs to be.</p></div>
+    </article>
+
+    <article class="step" data-step="ch8" data-conclusion="Three declared limits: 70% of MW without an attributed manufacturer, 20 of 30 contracts not public, and hours that are an estimate counting no starts.">
+      <div class="card"><div class="kicker">Chapter 8 · Limits</div>
+      <h2>What this reading does not say yet</h2>
+      <p>Three limits, declared with the same prominence as the findings: attribution advances plant by plant, with sources; service contracts are rarely public; and the hours are an estimate, fit for prioritizing, not for promising anyone an intervention window. They also count no starts, because no public source publishes them, so the wear of peaker units is understated; and at 42 units the capacity factor hit its 100% ceiling, where the hours shown are an upper bound, not an estimate.</p></div>
+    </article>
+  </div>
+
+  <div class="graphic">
+    <div class="ghead"><span class="gtitle" id="gtitle">Distributed Fleet Radar</span>
+      <button id="critToggle" title="Toggle the zone criterion">criterion: <b>hours</b></button></div>
+    <svg id="chart" viewBox="0 0 720 560" role="img" aria-label="Story chart"></svg>
+  </div>
+</main>
+
+<section class="explore">
+  <h2>Explore the data</h2>
+  <p style="color:#3e3a52;line-height:1.55">Chapter 2's scatter, set free: filter by state, group and manufacturer, and switch the zone criterion. Equivalent hours are an estimate (2024 capacity factor projected over the unit's life); that is why the hours axis is dashed.</p>
+  <div class="filters">
+    <select id="fState"><option value="">State: all</option></select>
+    <select id="fGroup"><option value="">Group: all</option></select>
+    <select id="fOem"><option value="">Manufacturer: all</option></select>
+    <label><input type="radio" name="fcrit" value="hours" checked> zone by hours</label>
+    <label><input type="radio" name="fcrit" value="age"> zone by age</label>
+    <span id="fCount" class="num" style="color:#7a7390"></span>
+  </div>
+  <svg id="exploreSvg" viewBox="0 0 720 460" style="width:100%;height:auto" role="img" aria-label="Explorable scatter: age against estimated hours, filterable by state, group and manufacturer"></svg>
+</section>
+
+<div id="tooltip"></div>
+<footer class="src">Source: EIA-860 and EIA-923, year 2024; own enrichment with cited sources. Draft v2, 12/12/2026; method corrections of 14/12/2026 (two-tier hours zones, Johnsonville signal).</footer>
+
+<script id="main">
+const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const DUR = REDUCED ? 0 : 780;
+const W = 720, H = 560, M = {t:26, r:16, b:44, l:52};
+const C = {age:"#8c41de", hours:"#009999", gray:"#d9d2ec", grayD:"#7a7390", ink:"#1b1734",
+  GE:"#009999", ABB:"#8c41de", SIE:"#1db44c", unk:"#efeaf8"};
+const fmt = d3.format(",.0f"), fmtBR = n => fmt(n);
+const svg = d3.select("#chart");
+const defs = svg.append("defs");
+defs.html(`<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+  <rect width="6" height="6" fill="#f4f1fa"/><line x1="0" y1="0" x2="0" y2="6" stroke="#a79fc0" stroke-width="2"/></pattern>`);
+const gBack = svg.append("g"), gFlows = svg.append("g"), gMarks = svg.append("g"),
+      gDots = svg.append("g"), gAnnot = svg.append("g");
+const tip = d3.select("#tooltip");
+function showTip(html, e){ tip.html(html).style("opacity", 1)
+  .style("left", Math.min(e.clientX + 14, innerWidth - 290) + "px").style("top", (e.clientY + 14) + "px"); }
+function hideTip(){ tip.style("opacity", 0); }
+function unitTip(d){ return `<span class="tt">${d.plant_name} · ${d.state}</span><br>${d.group_owner}<br>` +
+  `${d.capacity_mw.toFixed(0)} MW · ${d.age_years} years · ${fmtBR(d.eq_hours_estimated)} equiv. h <i>(estimate)</i><br>` +
+  `Manufacturer: ${d.oem}${d.retirement_year_declared ? `<br>Declared retirement: ${d.retirement_year_declared}` : ""}`; }
+const jit = i => { const x = Math.sin(i * 127.1) * 43758.5453; return x - Math.floor(x); };
+let UNITS = [], PLANTS = [], SIGNALS = [], criterion = "hours", ch2mode = "age", currentStep = "ch0";
+const rowU = d => ({...d, plant_id:+d.plant_id, capacity_mw:+d.capacity_mw, age_years:+d.age_years,
+  capacity_factor_2024:+d.capacity_factor_2024, eq_hours_estimated:+d.eq_hours_estimated,
+  zone_by_age: d.zone_by_age === "True" || d.zone_by_age === true,
+  zone_by_hours: d.zone_by_hours === "True" || d.zone_by_hours === true,
+  owner_differs_from_operator: d.owner_differs_from_operator === "True" || d.owner_differs_from_operator === true,
+  retirement_year_declared: d.retirement_year_declared === "" ? null : +d.retirement_year_declared});
+const rowP = d => ({...d, plant_id:+d.plant_id, mw_in_zone:+d.mw_in_zone});
+const rowS = d => ({...d, signal_id:+d.signal_id, plant_id: d.plant_id === "" ? null : +d.plant_id,
+  year: d.year === "" ? null : +d.year, units_affected: d.units_affected === "" ? null : +d.units_affected,
+  mw_affected: d.mw_affected === "" ? null : +d.mw_affected});
+function loadCsv(name, url, row){
+  if (window.__INLINE_CSV__ && window.__INLINE_CSV__[name]) return Promise.resolve(d3.csvParse(window.__INLINE_CSV__[name], row));
+  return d3.csv(url, row);
+}
+Promise.all([loadCsv("units", "data/units.csv", rowU), loadCsv("plants", "data/plants_top30.csv", rowP),
+             loadCsv("signals", "data/signals.csv", rowS)])
+.then(([u, p, s]) => { UNITS = u; PLANTS = p; SIGNALS = s; init(); });
+
+let dots;
+function init(){
+  dots = gDots.selectAll("circle").data(UNITS).join("circle")
+    .attr("r", d => 1.4 + Math.sqrt(d.capacity_mw) * .30)
+    .attr("fill", C.grayD).attr("opacity", .85)
+    .on("mousemove", (e, d) => showTip(unitTip(d), e)).on("mouseleave", hideTip);
+  buildExplore(); go("ch0");
+  const obs = new IntersectionObserver(es => es.forEach(en => {
+    if (en.isIntersecting){ document.querySelectorAll(".step").forEach(x => x.classList.remove("active"));
+      en.target.classList.add("active");
+      d3.select("#chart").attr("aria-label", en.target.dataset.conclusion);
+      go(en.target.dataset.step); }
+  }), {rootMargin: "-42% 0px -42% 0px"});
+  document.querySelectorAll(".step").forEach(el => obs.observe(el));
+}
+function clearAll(){ gBack.selectAll("*").remove(); gFlows.selectAll("*").remove();
+  gMarks.selectAll("*").remove(); gAnnot.selectAll("*").remove(); }
+function annot(x, y, text, cls = "annot", anchor = "start"){
+  return gAnnot.append("text").attr("x", x).attr("y", y).attr("class", cls).attr("text-anchor", anchor).text(text); }
+function dotsTo(xFn, yFn, fillFn, opFn, rFn, dur = DUR){
+  dots.transition().duration(dur)
+    .attr("cx", xFn).attr("cy", yFn)
+    .attr("fill", fillFn).attr("opacity", opFn)
+    .attr("r", rFn || (d => 1.4 + Math.sqrt(d.capacity_mw) * .30))
+    .attr("stroke", "none"); }
+function counter(el, to, suffix){
+  if (REDUCED){ el.text(fmtBR(to) + suffix); return; }
+  const timer = d3.timer(ms => { const k = Math.min(1, ms / 1400);
+    el.text(fmtBR(Math.round(to * k)) + (k === 1 ? suffix : "")); if (k === 1) timer.stop(); });
+}
+
+/* Capítulo 0 — poeira que vira bloco */
+function r_ch0(){
+  clearAll();
+  dots.each(function(d, i){ const s = d3.select(this);
+    s.attr("cx", 40 + jit(i) * (W - 80)).attr("cy", 30 + jit(i + 5000) * (H - 90)); });
+  const cols = 48, cw = (W - 40) / cols, chh = 13.5;
+  dotsTo((d, i) => 20 + (i % cols) * cw + cw / 2, (d, i) => 46 + Math.floor(i / cols) * chh,
+    () => C.grayD, () => .8, null, REDUCED ? 0 : 1600);
+  const t1 = annot(W / 2, H - 66, "", "annot", "middle").style("font-size", "21px").style("font-weight", 800);
+  const t2 = annot(W / 2, H - 40, "", "annot", "middle");
+  counter(t1, 1912, " units");
+  setTimeout(() => { t2.text("775 plants · 97.0 GW · 512 groups"); }, REDUCED ? 0 : 900);
+}
+
+/* Capítulo 1, passo 1 — circle pack dos 512 grupos */
+function r_ch1s1(){
+  clearAll();
+  const byGroup = d3.group(UNITS, d => d.group_owner);
+  const root = d3.hierarchy({name: "fleet", children: [...byGroup].map(([g, us]) =>
+    ({name: g, children: us.map(u => ({name: u.unit_id, value: u.capacity_mw, u}))}))})
+    .sum(d => d.value).sort((a, b) => b.value - a.value);
+  d3.pack().size([W - 20, H - 90]).padding(1.2)(root);
+  const leaf = new Map(root.leaves().map(l => [l.data.u, l]));
+  const groups = root.children;
+  gMarks.selectAll("circle").data(groups).join("circle")
+    .attr("cx", d => d.x + 10).attr("cy", d => d.y + 8).attr("r", d => d.r)
+    .attr("fill", "none").attr("stroke", "#e3dcf3");
+  const big = groups.slice(0, 4);
+  gAnnot.selectAll("text").data(big).join("text").attr("class", "annot small")
+    .attr("x", d => d.x + 10).attr("y", d => d.y + 8).attr("text-anchor", "middle")
+    .text(d => d.data.name.length > 22 ? d.data.name.slice(0, 21) + "…" : d.data.name);
+  dotsTo(d => leaf.get(d).x + 10, d => leaf.get(d).y + 8, () => C.grayD, () => .75,
+    d => Math.max(.8, leaf.get(d).r * .82));
+  annot(W / 2, H - 18, "512 groups · circle area = group capacity · dot = unit", "annot small", "middle");
+}
+
+/* Capítulo 1, passo 2 — curva de concentração */
+function r_ch1s2(){
+  clearAll();
+  const gx = M.l, gw = W - M.l - M.r, gy = 30, gh = H - 130;
+  const byGroup = [...d3.rollup(UNITS, v => d3.sum(v, d => d.capacity_mw), d => d.group_owner)]
+    .sort((a, b) => b[1] - a[1]);
+  const totalMW = d3.sum(byGroup, d => d[1]);
+  const rank = new Map(byGroup.map(([g], i) => [g, i]));
+  const sorted = [...UNITS].sort((a, b) => rank.get(a.group_owner) - rank.get(b.group_owner) || b.capacity_mw - a.capacity_mw);
+  let cumU = 0, cumMW = 0; const pos = new Map();
+  sorted.forEach(d => { cumU++; cumMW += d.capacity_mw;
+    pos.set(d, [gx + (cumU / UNITS.length) * gw, gy + gh - (cumMW / totalMW) * gh]); });
+  const line = d3.line().x(d => d[0]).y(d => d[1]);
+  const curvePts = sorted.filter((d, i) => i % 8 === 0).map(d => pos.get(d));
+  gBack.append("path").attr("d", line(curvePts)).attr("fill", "none").attr("stroke", C.hours).attr("stroke-width", 2);
+  gBack.append("line").attr("x1", gx).attr("y1", gy + gh).attr("x2", gx + gw).attr("y2", gy)
+    .attr("stroke", "#cfc6e4").attr("stroke-dasharray", "4 4");
+  gBack.append("text").attr("x", gx).attr("y", gy + gh + 26).attr("class", "annot small").text("groups ranked, largest to smallest →");
+  gBack.append("text").attr("x", gx - 8).attr("y", gy - 8).attr("class", "annot small").text("cumulative % of capacity");
+  dotsTo(d => pos.get(d)[0], d => pos.get(d)[1], () => C.hours, () => .35, () => 1.6);
+  const top10u = new Set(byGroup.slice(0, 10).map(d => d[0]));
+  setTimeout(() => dots.filter(d => top10u.has(d.group_owner)).attr("fill", C.age).attr("opacity", .9), REDUCED ? 0 : DUR + 30);
+  annot(gx + gw * .30, gy + gh * .30, "10 largest groups (purple): 23.9% of capacity", "annot");
+  annot(gx + gw * .30, gy + gh * .30 + 20, "324 of the 512 groups have 1 or 2 machines", "annot");
+}
+</script>
+
+<script>
+/* Capítulo 2 — dispersão idade × horas */
+const sx = d3.scaleLinear().domain([0, 70]).range([M.l, W - M.r]);
+const sy = d3.scaleLinear().domain([0, 450000]).range([H - M.b, M.t]);
+function scatterBase(){
+  gBack.append("g").attr("class", "axis").attr("transform", `translate(0,${H - M.b})`).call(d3.axisBottom(sx).ticks(7));
+  const yAx = gBack.append("g").attr("class", "axis").attr("transform", `translate(${M.l},0)`)
+    .call(d3.axisLeft(sy).ticks(6).tickFormat(d => fmtBR(d / 1000) + "k"));
+  yAx.selectAll("line,path").attr("stroke-dasharray", "3 3");
+  gBack.append("text").attr("x", W - M.r).attr("y", H - 12).attr("text-anchor", "end").attr("class", "annot small").text("age (years)");
+  gBack.append("text").attr("x", M.l).attr("y", 14).attr("class", "annot small")
+    .text("estimated equivalent hours (dashed: estimate, 2024 capacity factor projected over the unit’s life)");
+}
+function r_ch2s1(){
+  clearAll(); ch2mode = "age"; syncToggle(); scatterBase();
+  const x21 = sx(21);
+  gBack.append("rect").attr("x", x21).attr("y", M.t).attr("width", W - M.r - x21).attr("height", H - M.b - M.t)
+    .attr("fill", C.age).attr("opacity", .07);
+  gBack.append("line").attr("x1", x21).attr("y1", M.t).attr("x2", x21).attr("y2", H - M.b).attr("stroke", C.age).attr("stroke-width", 1.5);
+  annot(x21 + 8, M.t + 16, "age zone: 21 years or more", "annot").style("fill", C.age);
+  dotsTo(d => sx(d.age_years), d => sy(d.eq_hours_estimated),
+    d => d.zone_by_age ? C.age : C.gray, d => d.zone_by_age ? .9 : .5);
+  annot(M.l + 6, H - M.b - 12, "in purple: 1,353 units (71%)", "annot").style("fill", C.age);
+}
+function r_ch2s2(){
+  clearAll(); ch2mode = "hours"; syncToggle(); scatterBase();
+  const y24 = sy(24000), y48 = sy(48000);
+  gBack.append("line").attr("x1", M.l).attr("y1", y24).attr("x2", W - M.r).attr("y2", y24)
+    .attr("stroke", C.hours).attr("stroke-width", 2).attr("stroke-dasharray", "7 5");
+  annot(W - M.r - 4, y24 - 8, "24,000 equivalent hours — hot-gas-path mark", "annot", "end").style("fill", C.hours);
+  gBack.append("line").attr("x1", M.l).attr("y1", y48).attr("x2", W - M.r).attr("y2", y48)
+    .attr("stroke", C.hours).attr("stroke-width", 1.2).attr("stroke-dasharray", "2 4");
+  annot(W - M.r - 4, y48 - 8, "48,000 — major-overhaul mark", "annot", "end").style("fill", C.hours);
+  dotsTo(d => sx(d.age_years), d => sy(d.eq_hours_estimated),
+    d => d.zone_by_hours ? C.hours : C.gray, d => d.zone_by_hours ? .95 : .28);
+  setTimeout(() => dots.filter(d => d.zone_by_hours && !d.zone_by_age)
+    .attr("stroke", "#fff").attr("stroke-width", 1.2).attr("r", 4.2), REDUCED ? 0 : DUR + 30);
+  annot(M.l + 6, M.t + 16, "entering: 221 heavy-use young units (white outline)", "annot").style("fill", C.hours);
+  annot(M.l + 6, H - M.b - 12, "leaving: 784 old units below the mark, most of them peakers", "annot").style("fill", C.grayD);
+}
+function r_ch2s3(){
+  clearAll();
+  dots.transition().duration(DUR).attr("opacity", .05);
+  const lx = 120, rx = 470, bw = 110, top = 64, scale = .20, GAP = 40;
+  const blocks = [
+    {x: lx, y: top, h: 1353 * scale, label: "in zone by age", v: "1,353", fill: C.age},
+    {x: lx, y: top + 1353 * scale + GAP, h: 559 * scale, label: "out by age", v: "559", fill: C.grayD},
+    {x: rx, y: top, h: 790 * scale, label: "in zone by hours (≥24k)", v: "790", fill: C.hours},
+    {x: rx, y: top + 790 * scale + GAP, h: 1122 * scale, label: "out by hours", v: "1,122", fill: C.grayD}];
+  blocks.forEach(b => {
+    gFlows.append("rect").attr("x", b.x).attr("y", b.y).attr("width", bw).attr("height", b.h).attr("fill", b.fill).attr("opacity", .85);
+    annot(b.x + bw / 2, b.y + b.h / 2 - 4, b.v, "annot", "middle").style("fill", "#fff").style("font-weight", 800);
+    annot(b.x + bw / 2, b.y - 10, b.label, "annot small", "middle");
+  });
+  const flows = [
+    {y0: top, v: 569, y1: top, c: C.hours, t: "stay · 569"},
+    {y0: top + 569 * scale, v: 784, y1: top + 790 * scale + GAP, c: "#c8a5ff", t: "leave · 784"},
+    {y0: top + 1353 * scale + GAP, v: 221, y1: top + 569 * scale, c: C.hours, t: "enter · 221"},
+    {y0: top + 1353 * scale + GAP + 221 * scale, v: 338, y1: top + 790 * scale + GAP + 784 * scale, c: "#e3dcf3", t: ""}];
+  flows.forEach(f => {
+    const y0 = f.y0, y1 = f.y1, h = f.v * scale, mx = (lx + bw + rx) / 2;
+    gFlows.append("path")
+      .attr("d", `M${lx + bw},${y0} C${mx},${y0} ${mx},${y1} ${rx},${y1} L${rx},${y1 + h} C${mx},${y1 + h} ${mx},${y0 + h} ${lx + bw},${y0 + h} Z`)
+      .attr("fill", f.c).attr("opacity", .55);
+    if (f.t) annot(mx, (y0 + y1 + h) / 2 + 4, f.t, "annot", "middle").style("font-weight", 700);
+  });
+  annot(W / 2, H - 16, "closed on the unit-level data: 569 + 221 = 790 · no residue", "annot small", "middle");
+}
+function r_ch2s4(){
+  clearAll();
+  dots.transition().duration(DUR).attr("opacity", 0);
+  const base = H - 120, maxh = 330;
+  [["age reading", 1353, C.age, 170], ["hours reading (≥24k)", 790, C.hours, 400]].forEach(([t, v, c, x]) => {
+    const h = v / 1353 * maxh;
+    gMarks.append("rect").attr("x", x).attr("y", base).attr("width", 150).attr("height", 0)
+      .attr("fill", c).transition().duration(DUR).attr("y", base - h).attr("height", h);
+    annot(x + 75, base - h - 30, fmtBR(v), "annot", "middle").style("font-size", "26px").style("font-weight", 800).style("fill", c);
+    annot(x + 75, base + 24, t + " · units", "annot", "middle");
+  });
+  annot(478, base - 240, "1.7×", "annot").style("font-size", "20px").style("font-weight", 800);
+  annot(478, base - 216, "overstated, and on", "annot small");
+  annot(478, base - 200, "the wrong machines", "annot small");
+}
+
+/* Capítulo 3 — concentração e dono × operador */
+function groupAgg(crit){
+  const key = crit === "hours" ? "zone_by_hours" : "zone_by_age";
+  return [...d3.rollup(UNITS.filter(d => d[key]), v => ({
+      units: v.length, mw: d3.sum(v, d => d.capacity_mw),
+      avgAge: d3.mean(v, d => d.age_years), h3: v.filter(d => d.eq_hours_estimated >= 48000).length }),
+    d => d.group_owner)].map(([g, v]) => ({g, ...v})).sort((a, b) => b.mw - a.mw);
+}
+function r_ch3s1(){
+  clearAll();
+  dots.transition().duration(DUR).attr("opacity", .05);
+  const data = groupAgg(criterion).slice(0, 12);
+  const xs = d3.scaleLinear().domain([0, d3.max(data, d => d.mw) * 1.12]).range([210, W - 90]);
+  const ageC = d3.scaleSequential(d3.interpolatePurples).domain([15, 50]);
+  const notes = {"Midland Cogeneration Venture": "all in the maximum zone",
+    "Tennessee Valley Authority": "average age 49 years", "NRG Energy": "47 years, the oldest among the large groups"};
+  data.forEach((d, i) => {
+    const y = 58 + i * 40;
+    gMarks.append("text").attr("x", 200).attr("y", y + 4).attr("text-anchor", "end").attr("class", "lbl")
+      .style("font-weight", notes[d.g] ? 800 : 400)
+      .text(d.g.length > 30 ? d.g.slice(0, 29) + "…" : d.g);
+    gMarks.append("line").attr("x1", 210).attr("y1", y).attr("x2", 210).attr("y2", y)
+      .attr("stroke", "#cfc6e4").transition().duration(DUR).attr("x2", xs(d.mw));
+    gMarks.append("circle").attr("cx", 210).attr("cy", y).attr("fill", ageC(d.avgAge))
+      .attr("stroke", "#fff").transition().duration(DUR)
+      .attr("cx", xs(d.mw)).attr("r", 4 + Math.sqrt(d.units) * 2.1);
+    gMarks.append("text").attr("x", xs(d.mw) + 16).attr("y", y + 4).attr("class", "annot small")
+      .text(`${fmtBR(Math.round(d.mw))} MW · ${d.units} units`);
+    if (notes[d.g]) gAnnot.append("text").attr("x", xs(d.mw) + 16).attr("y", y + 18)
+      .attr("class", "annot small").style("fill", C.age).text(notes[d.g]);
+  });
+  annot(210, 26, criterion === "hours" ? "MW in zone by hours · size = units · color = average age"
+    : "MW in zone by age · size = units · color = average age", "annot small");
+}
+function r_ch3s2(){
+  clearAll();
+  dots.transition().duration(DUR).attr("opacity", .05);
+  const diff = UNITS.filter(d => d.owner_differs_from_operator);
+  const topN = (key) => [...d3.rollup(diff, v => v.length, d => d[key])]
+    .sort((a, b) => b[1] - a[1]).slice(0, 8).map(d => d[0]);
+  const owners = topN("majority_owner"), ops = topN("operator");
+  const oy = new Map(owners.map((o, i) => [o, 70 + i * 58])), py = new Map(ops.map((o, i) => [o, 70 + i * 58]));
+  const other = {o: 70 + 8 * 58, p: 70 + 8 * 58};
+  const cnt = new Map();
+  diff.forEach(d => {
+    const yo = oy.get(d.majority_owner) ?? other.o, yp = py.get(d.operator) ?? other.p;
+    const k = d.majority_owner + "|" + d.operator, n = (cnt.get(k) || 0); cnt.set(k, n + 1);
+    gFlows.append("path")
+      .attr("d", `M150,${yo + (n % 14) * 1.6 - 10} C330,${yo} 390,${yp} 570,${yp + (n % 14) * 1.6 - 10}`)
+      .attr("fill", "none").attr("stroke", C.hours).attr("stroke-width", .7).attr("opacity", .20);
+  });
+  owners.forEach(o => { annot(142, oy.get(o) + 4, o.length > 24 ? o.slice(0, 23) + "…" : o, "annot small", "end"); });
+  ops.forEach(o => { annot(578, py.get(o) + 4, o.length > 24 ? o.slice(0, 23) + "…" : o, "annot small"); });
+  annot(142, 40, "majority OWNER", "annot", "end").style("font-weight", 800);
+  annot(578, 40, "OPERATOR", "annot").style("font-weight", 800);
+  annot(W / 2, H - 14, "247 units · lines = units where owner ≠ operator (largest cases; the rest under “others”)", "annot small", "middle");
+}
+</script>
+
+<script>
+/* Capítulo 4 — waffle de fabricante */
+const WAFFLE_SPLIT = [["GE", 25, "GE Vernova · 7,868 MW"], ["ABB", 3, "ABB · 1,045 MW"], ["SIE", 2, "Siemens · 710 MW"]];
+function waffleCells(size, ox, oy){
+  const cells = [];
+  for (let i = 0; i < 100; i++) cells.push({i, x: ox + (i % 10) * (size + 4), y: oy + Math.floor(i / 10) * (size + 4), size});
+  return cells;
+}
+function r_ch4s1(){
+  clearAll(); dots.transition().duration(DUR).attr("opacity", .04);
+  waffleCells(34, 150, 60).forEach(c => {
+    gMarks.append("rect").attr("x", c.x).attr("y", c.y).attr("width", c.size).attr("height", c.size).attr("rx", 3)
+      .attr("fill", c.i < 70 ? "url(#hatch)" : "#8c41de").attr("stroke", "#a79fc0").attr("stroke-width", .6)
+      .on("mousemove", (e) => showTip(c.i < 70 ? "<span class='tt'>not attributed</span><br>no public source names the manufacturer" :
+        "<span class='tt'>manufacturer attributed</span><br>source cited per plant", e)).on("mouseleave", hideTip);
+  });
+  annot(150, 40, "each cell = 1% of in-zone MW at the top 30 plants", "annot small");
+  annot(150, 492, "hatch = not attributed · 70 cells", "annot").style("font-weight", 700);
+  annot(150, 514, "color = manufacturer attributed · 30 cells ≈ 9,623 MW", "annot");
+}
+function r_ch4s2(){
+  clearAll(); dots.transition().duration(DUR).attr("opacity", .04);
+  let k = 0;
+  WAFFLE_SPLIT.forEach(([code, n, label]) => {
+    for (let j = 0; j < n; j++){
+      const col = k % 6, row = Math.floor(k / 6);
+      gMarks.append("rect").attr("x", 120 + col * 62).attr("y", 90 + row * 62).attr("width", 54).attr("height", 54).attr("rx", 5)
+        .attr("fill", C[code]).attr("opacity", 0).transition().duration(DUR).attr("opacity", 1)
+        .on("mousemove", (e) => showTip(`<span class="tt">${label}</span>`, e)).on("mouseleave", hideTip);
+      k++;
+    }
+    annot(120 + (k % 6 || 6) * 0, 0, "", "annot");
+  });
+  let y = 90;
+  WAFFLE_SPLIT.forEach(([code, n, label]) => {
+    gAnnot.append("rect").attr("x", 520).attr("y", y - 12).attr("width", 14).attr("height", 14).attr("fill", C[code])
+      .attr("stroke", code === "SIE" ? "#1b1734" : "none").attr("stroke-width", 2);
+    annot(542, y, label, "annot"); y += 30;
+  });
+  annot(120, 56, "zoom into the 30 attributed cells (cell ≈ 321 MW; exact values at right)", "annot small");
+  annot(120, 500, "GE Vernova 105 units · ABB 12 units · Siemens 8 units", "annot");
+}
+function r_ch4s3(){
+  r_ch4s2();
+  gMarks.selectAll("rect").filter(function(){ return d3.select(this).attr("fill") === C.SIE; })
+    .attr("stroke", "#1b1734").attr("stroke-width", 3);
+  annot(120, 452, "the 8 Siemens units: inherited Westinghouse W501s", "annot").style("font-weight", 800);
+  annot(120, 474, "Clark · Newman · Comanche (first PACE plant, 1973)", "annot small");
+}
+
+/* Capítulo 5 — grade de serviço das 30 plantas */
+function r_ch5(){
+  clearAll(); dots.transition().duration(DUR).attr("opacity", .04);
+  const evC = {"public": "#1db44c", "partial": "#8c41de", "not public": "#a79fc0"};
+  PLANTS.forEach((p, i) => {
+    const x = 26 + (i % 5) * 138, y = 34 + Math.floor(i / 5) * 82;
+    const g = gMarks.append("g")
+      .on("mousemove", (e) => showTip(`<span class="tt">${p.plant_name} · ${p.state}</span><br>${fmtBR(p.mw_in_zone)} MW in zone<br>` +
+        (p.service_holder ? `Service: ${p.service_holder}` : "contract not public") +
+        (p.source_url ? `<br><i>fonte no arquivo de dados</i>` : ""), e)).on("mouseleave", hideTip);
+    g.append("rect").attr("x", x).attr("y", y).attr("width", 128).attr("height", 72).attr("rx", 6)
+      .attr("fill", p.service_evidence === "not public" ? "url(#hatch)" : "#fff")
+      .attr("stroke", evC[p.service_evidence]).attr("stroke-width", p.plant_name.startsWith("Midland") ? 3.5 : 1.6);
+    g.append("text").attr("x", x + 8).attr("y", y + 18).attr("class", "annot small").style("fill", "#1b1734").style("font-weight", 700)
+      .text(p.plant_name.length > 19 ? p.plant_name.slice(0, 18) + "…" : p.plant_name);
+    g.append("text").attr("x", x + 8).attr("y", y + 36).attr("class", "annot small")
+      .text(`${fmtBR(p.mw_in_zone)} MW · ${p.oem}`);
+    g.append("text").attr("x", x + 8).attr("y", y + 54).attr("class", "annot small")
+      .style("fill", p.service_holder ? "#127a34" : "#7a7390")
+      .text(p.service_holder ? (p.service_holder.length > 19 ? p.service_holder.slice(0, 18) + "…" : p.service_holder) : "contract not public");
+  });
+  annot(26, H - 26, "border: green = public evidence · purple = partial · gray hatch = contract not public (20 of 30)", "annot small");
+  annot(26, H - 48, "Midland, highlighted: ABB machine · GE LTSA since 2002 · confirmed by a rating agency", "annot").style("font-weight", 700);
+}
+
+/* Capítulo 6 — sinais */
+const typeC = {"retirement": "#500a78", "replacement": "#009999", "expansion": "#1db44c", "life extension": "#8c41de", "services market": "#7a7390"};
+function r_ch6s1(){
+  clearAll(); dots.transition().duration(DUR).attr("opacity", .04);
+  const xs = d3.scaleLinear().domain([2024, 2040]).range([M.l, W - M.r]);
+  const base = 400;
+  const byYear = d3.rollup(UNITS.filter(d => d.retirement_year_declared), v => v.length, d => d.retirement_year_declared);
+  [...byYear].forEach(([yr, n]) => {
+    if (yr > 2040) return;
+    gMarks.append("rect").attr("x", xs(yr) - 9).attr("y", base - n * 7).attr("width", 18).attr("height", n * 7).attr("fill", "#500a78")
+      .on("mousemove", (e) => showTip(`<span class="tt">${yr}</span><br>${n} units with declared retirement`, e)).on("mouseleave", hideTip);
+    gMarks.append("text").attr("x", xs(yr)).attr("y", base - n * 7 - 5).attr("text-anchor", "middle").attr("class", "annot small").text(n);
+  });
+  gBack.append("g").attr("class", "axis").attr("transform", `translate(0,${base + 22})`)
+    .call(d3.axisBottom(xs).tickValues([2025, 2028, 2030, 2032, 2035, 2039]).tickFormat(d3.format("d")));
+  annot(M.l, base + 48, "bars: units with a declared retirement year (77 units · 3,729 MW; 1 unit in 2039, at the edge of the axis)", "annot small");
+  SIGNALS.forEach((s, i) => {
+    const y = 70 + (i % 4) * 52, x = s.year ? xs(s.year) : xs(2026.2) + (i % 3) * 26;
+    gMarks.append("circle").attr("cx", x).attr("cy", y).attr("r", 8).attr("fill", typeC[s.type] || "#7a7390")
+      .attr("stroke", "#fff").attr("stroke-width", 1.6)
+      .on("mousemove", (e) => showTip(`<span class="tt">${s.plant_name || s.group_name}</span><br>${s.type}<br>` +
+        (s.units_affected ? `${s.units_affected} units · ${fmtBR(s.mw_affected)} MW<br>` : "") + `<i>${s.horizon_en}</i>`, e))
+      .on("mouseleave", hideTip);
+    if (["Johnsonville", "JM Shafer Generating Station", "Clark (NVE)", "Permian Basin"].includes(s.plant_name))
+      annot(x + 12, y + 4, s.plant_name.replace(" Generating Station", "").replace(" (NVE)", ""), "annot small");
+  });
+  annot(M.l, 34, "markers: the 12 signals (color = type; no announced year, grouped at left)", "annot small");
+}
+function r_ch6s2(){
+  clearAll();
+  const top = [...PLANTS].sort((a, b) => b.mw_in_zone - a.mw_in_zone).slice(0, 6);
+  const jUnits = UNITS.filter(d => d.plant_name === "Johnsonville" && d.zone_by_hours);
+  top.forEach((p, i) => {
+    const y = 74 + i * 62;
+    gMarks.append("text").attr("x", 250).attr("y", y + 4).attr("text-anchor", "end").attr("class", "lbl")
+      .style("font-weight", i === 0 ? 800 : 400).text(`${i + 1}. ${p.plant_name.length > 26 ? p.plant_name.slice(0, 25) + "…" : p.plant_name}`);
+    gMarks.append("text").attr("x", 262).attr("y", y + 4).attr("class", "annot small").text(`${fmtBR(p.mw_in_zone)} MW in zone`);
+  });
+  gMarks.append("rect").attr("x", 520).attr("y", 52).attr("width", 176).attr("height", 150).attr("rx", 10)
+    .attr("fill", "#e9f7ee").attr("stroke", "#1db44c").attr("stroke-width", 1.6).attr("stroke-dasharray", "6 4");
+  annot(608, 76, "PARTIALLY OPEN", "annot", "middle").style("fill", "#127a34").style("font-weight", 800);
+  annot(608, 196, "10 kept · 6 retired", "annot small", "middle").style("fill", "#127a34");
+  const jDots = gMarks.selectAll("circle.j").data(jUnits).join("circle").attr("class", "j")
+    .attr("r", 5).attr("fill", C.hours)
+    .attr("cx", (d, i) => 268 + (i % 8) * 15).attr("cy", (d, i) => 74 + Math.floor(i / 8) * 14 - 4)
+    .on("mousemove", (e, d) => showTip(unitTip(d), e)).on("mouseleave", hideTip);
+  jDots.transition().duration(REDUCED ? 0 : 1500).delay((d, i) => i * 60)
+    .attr("cx", (d, i) => 545 + (i % 5) * 26).attr("cy", (d, i) => 100 + Math.floor(i / 5) * 26);
+  annot(262, 470, "TVA, 7 Nov 2025: units 1-10 stay in operation, no deadline · 6 units retired in 2025", "annot");
+  annot(262, 492, "the 10 kept units are service candidates again; only the 6 retired are closed", "annot small");
+}
+function r_ch6s3(){
+  clearAll(); dots.transition().duration(DUR).attr("opacity", .04);
+  const cards = [
+    ["JM Shafer", "replacement proposed", "open regulatory plan at the Colorado PUC", "5 units · 293 MW"],
+    ["Clark", "retirement in testimony", "2033/34: years of runway for the life-extension decision", "4 units · 370 MW"],
+    ["Permian Basin", "expansion approved (FID)", "860 MW of new capacity by 2028; old units with no retirement announced", "5 units · 447 MW"]];
+  cards.forEach(([t, s1, s2, s3], i) => {
+    const x = 36 + i * 228;
+    gMarks.append("rect").attr("x", x).attr("y", 150).attr("width", 208).attr("height", 190).attr("rx", 10)
+      .attr("fill", "#fff").attr("stroke", C.hours).attr("stroke-width", 1.6);
+    annot(x + 16, 186, t, "annot").style("font-size", "16px").style("font-weight", 800);
+    annot(x + 16, 216, s1, "annot").style("fill", C.hours).style("font-weight", 700);
+    const words = s2.split(" "); let line = "", ly = 244;
+    words.forEach(w => { if ((line + " " + w).length > 26){ annot(x + 16, ly, line, "annot small"); ly += 17; line = w; } else line = line ? line + " " + w : w; });
+    if (line) annot(x + 16, ly, line, "annot small");
+    annot(x + 16, 322, s3, "annot").style("font-weight", 700);
+  });
+  const big = annot(W / 2, 110, "42 units past the 24,000-hour mark · 2,978 MW under plant-level signals", "annot", "middle");
+  big.style("font-size", "19px").style("font-weight", 800);
+  annot(W / 2, 420, "a signal is neither opportunity nor verdict: it is a dated decision to be contested before it closes", "annot small", "middle");
+}
+</script>
+
+<script>
+/* Capítulo 7 — mapa */
+let statesGeo = null;
+function r_ch7(){
+  clearAll();
+  const draw = () => {
+    const proj = d3.geoAlbersUsa().fitSize([W - 20, H - 90], statesGeo);
+    const path = d3.geoPath(proj);
+    gMarks.selectAll("path").data(statesGeo.features).join("path")
+      .attr("d", path).attr("fill", "#f4f1fa").attr("stroke", "#cfc6e4").attr("stroke-width", .6);
+    const byState = d3.rollup(UNITS.filter(d => d.zone_by_hours),
+      v => ({n: v.length, mw: d3.sum(v, d => d.capacity_mw)}), d => d.state);
+    const cent = new Map(statesGeo.features.map(f => [f.properties.name, path.centroid(f)]));
+    const nameOf = {TX: "Texas", CA: "California", MI: "Michigan", NY: "New York", FL: "Florida",
+      OH: "Ohio", IN: "Indiana", CO: "Colorado", TN: "Tennessee", PA: "Pennsylvania", GA: "Georgia",
+      NC: "North Carolina", SC: "South Carolina", VA: "Virginia", IL: "Illinois", WI: "Wisconsin",
+      MN: "Minnesota", IA: "Iowa", MO: "Missouri", AR: "Arkansas", LA: "Louisiana", OK: "Oklahoma",
+      KS: "Kansas", NE: "Nebraska", SD: "South Dakota", ND: "North Dakota", MT: "Montana",
+      WY: "Wyoming", UT: "Utah", AZ: "Arizona", NV: "Nevada", OR: "Oregon", WA: "Washington",
+      ID: "Idaho", NM: "New Mexico", AL: "Alabama", MS: "Mississippi", KY: "Kentucky", WV: "West Virginia"};
+    const inv = new Map(Object.entries(nameOf).map(([a, b]) => [b, a]));
+    const circ = [];
+    statesGeo.features.forEach(f => {
+      const ab = inv.get(f.properties.name), v = ab && byState.get(ab);
+      if (v) circ.push({ab, x: cent.get(f.properties.name)[0], y: cent.get(f.properties.name)[1], ...v});
+    });
+    gMarks.selectAll("circle.st").data(circ).join("circle").attr("class", "st")
+      .attr("cx", d => d.x).attr("cy", d => d.y).attr("r", d => Math.sqrt(d.mw) * .55)
+      .attr("fill", C.hours).attr("opacity", .18).attr("stroke", C.hours)
+      .on("mousemove", (e, d) => showTip(`<span class="tt">${d.ab}</span><br>${d.n} units in zone · ${(d.mw / 1000).toFixed(1)} GW`, e))
+      .on("mouseleave", hideTip);
+    const centByAb = new Map(circ.map(c => [c.ab, c]));
+    dotsTo(d => { const c = centByAb.get(d.state); if (!c) return -50;
+        return c.x + (jit(d.unit_id.length * 31 + d.plant_id) - .5) * Math.sqrt(c.mw) * .8; },
+      d => { const c = centByAb.get(d.state); if (!c) return -50;
+        return c.y + (jit(d.plant_id * 7 + d.age_years) - .5) * Math.sqrt(c.mw) * .8; },
+      d => d.zone_by_hours ? C.hours : C.gray, d => d.zone_by_hours ? .95 : .3, () => 1.8, REDUCED ? 0 : 1500);
+    [["TX", "Texas · 7.7 GW"], ["CA", "California · 3.6 GW"], ["MI", "Michigan · 2.6 GW"]].forEach(([ab, t]) => {
+      const c = centByAb.get(ab); if (c) annot(c.x, c.y - Math.sqrt(c.mw) * .55 - 8, t, "annot", "middle").style("font-weight", 700);
+    });
+    annot(W / 2, H - 14, "circles: in-zone GW by state · dots: the units flying to their states", "annot small", "middle");
+  };
+  if (statesGeo) return draw();
+  const useTopo = topo => { statesGeo = topojson.feature(topo, topo.objects.states); draw(); };
+  if (window.__STATES_TOPO__) return useTopo(window.__STATES_TOPO__);
+  fetch("https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json").then(r => r.json()).then(useTopo)
+    .catch(() => annot(W / 2, 200, "map unavailable offline (TopoJSON via CDN)", "annot", "middle"));
+}
+
+/* Capítulo 8 — limites em três painéis */
+function r_ch8(){
+  clearAll(); dots.transition().duration(DUR).attr("opacity", .03);
+  annot(40, 60, "1 · manufacturer not attributed", "annot").style("font-weight", 800);
+  for (let i = 0; i < 100; i++)
+    gMarks.append("rect").attr("x", 40 + (i % 10) * 15).attr("y", 76 + Math.floor(i / 10) * 15)
+      .attr("width", 12.5).attr("height", 12.5).attr("fill", i < 70 ? "url(#hatch)" : "#8c41de").attr("stroke", "#a79fc0").attr("stroke-width", .4);
+  annot(40, 258, "70% of in-zone MW at the top plants", "annot small");
+  annot(270, 60, "2 · contract not public", "annot").style("font-weight", 800);
+  for (let i = 0; i < 30; i++)
+    gMarks.append("rect").attr("x", 270 + (i % 6) * 24).attr("y", 76 + Math.floor(i / 6) * 30)
+      .attr("width", 20).attr("height", 26).attr("rx", 3)
+      .attr("fill", i < 20 ? "url(#hatch)" : "#fff").attr("stroke", i < 20 ? "#a79fc0" : "#1db44c").attr("stroke-width", 1.2);
+  annot(270, 258, "20 of the top 30 plants with no public holder", "annot small");
+  annot(500, 60, "3 · hours are an estimate", "annot").style("font-weight", 800);
+  const yy = d3.scaleLinear().domain([0, 450000]).range([226, 76]);
+  gMarks.append("line").attr("x1", 516).attr("y1", yy(32000)).attr("x2", 690).attr("y2", yy(32000))
+    .attr("stroke", C.hours).attr("stroke-width", 2).attr("stroke-dasharray", "7 5");
+  gMarks.append("line").attr("x1", 516).attr("y1", 76).attr("x2", 516).attr("y2", 226).attr("stroke", "#cfc6e4").attr("stroke-dasharray", "3 3");
+  annot(522, yy(32000) - 8, "32,000 hours (dashed)", "annot small").style("fill", C.hours);
+  annot(500, 258, "estimate: 2024 CF projected over the unit’s life", "annot small");
+  annot(W / 2, 360, "The hours are for prioritizing, not for promising anyone an intervention window.", "annot", "middle")
+    .style("font-size", "16px").style("font-weight", 700);
+}
+
+/* Explorar */
+function buildExplore(){
+  const esvg = d3.select("#exploreSvg");
+  const ex = d3.scaleLinear().domain([0, 70]).range([M.l, W - M.r]);
+  const ey = d3.scaleLinear().domain([0, 450000]).range([400, 26]);
+  esvg.append("g").attr("class", "axis").attr("transform", "translate(0,400)").call(d3.axisBottom(ex).ticks(7));
+  const ya = esvg.append("g").attr("class", "axis").attr("transform", `translate(${M.l},0)`)
+    .call(d3.axisLeft(ey).ticks(6).tickFormat(d => fmtBR(d / 1000) + "k"));
+  ya.selectAll("line,path").attr("stroke-dasharray", "3 3");
+  esvg.append("line").attr("x1", M.l).attr("y1", ey(32000)).attr("x2", W - M.r).attr("y2", ey(32000))
+    .attr("stroke", C.hours).attr("stroke-width", 1.6).attr("stroke-dasharray", "7 5");
+  const g = esvg.append("g");
+  const states = [...new Set(UNITS.map(d => d.state))].sort();
+  const groups = [...new Set(UNITS.map(d => d.group_owner))].sort();
+  const oems = [...new Set(UNITS.map(d => d.oem))].sort();
+  states.forEach(s => d3.select("#fState").append("option").attr("value", s).text(s));
+  groups.forEach(s => d3.select("#fGroup").append("option").attr("value", s).text(s));
+  oems.forEach(s => d3.select("#fOem").append("option").attr("value", s).text(s));
+  function draw(){
+    const fs = d3.select("#fState").property("value"), fg = d3.select("#fGroup").property("value"),
+          fo = d3.select("#fOem").property("value"),
+          crit = document.querySelector("input[name=fcrit]:checked").value;
+    const data = UNITS.filter(d => (!fs || d.state === fs) && (!fg || d.group_owner === fg) && (!fo || d.oem === fo));
+    const key = crit === "hours" ? "zone_by_hours" : "zone_by_age", col = crit === "hours" ? C.hours : C.age;
+    g.selectAll("circle").data(data, d => d.unit_id).join("circle")
+      .attr("cx", d => ex(d.age_years)).attr("cy", d => ey(d.eq_hours_estimated))
+      .attr("r", d => 1.4 + Math.sqrt(d.capacity_mw) * .3)
+      .attr("fill", d => d[key] ? col : C.gray).attr("opacity", d => d[key] ? .95 : .4)
+      .on("mousemove", (e, d) => showTip(unitTip(d), e)).on("mouseleave", hideTip);
+    d3.select("#fCount").text(`${fmtBR(data.length)} units · ${fmtBR(data.filter(d => d[key]).length)} in zone`);
+  }
+  ["#fState", "#fGroup", "#fOem"].forEach(s => d3.select(s).on("change", draw));
+  document.querySelectorAll("input[name=fcrit]").forEach(r => r.addEventListener("change", draw));
+  draw();
+}
+
+/* Despacho e alternância de critério */
+const RENDER = {ch0: r_ch0, ch1s1: r_ch1s1, ch1s2: r_ch1s2, ch2s1: r_ch2s1, ch2s2: r_ch2s2,
+  ch2s3: r_ch2s3, ch2s4: r_ch2s4, ch3s1: r_ch3s1, ch3s2: r_ch3s2, ch4s1: r_ch4s1, ch4s2: r_ch4s2,
+  ch4s3: r_ch4s3, ch5: r_ch5, ch6s1: r_ch6s1, ch6s2: r_ch6s2, ch6s3: r_ch6s3, ch7: r_ch7, ch8: r_ch8};
+function go(step){ currentStep = step; if (RENDER[step]) RENDER[step](); }
+function syncToggle(){
+  const b = d3.select("#critToggle");
+  b.html(`criterion: <b>${criterion === "hours" ? "hours" : "age"}</b>`);
+  b.classed("age", criterion === "age");
+}
+d3.select("#critToggle").on("click", () => {
+  criterion = criterion === "hours" ? "age" : "hours"; syncToggle();
+  if (currentStep === "ch3s1") r_ch3s1();
+  if (currentStep === "ch2s1" || currentStep === "ch2s2") criterion === "hours" ? r_ch2s2() : r_ch2s1();
+});
+syncToggle();
+</script>
+</body></html>

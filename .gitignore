@@ -1,0 +1,17 @@
+# Raw public source data (download from EIA; see README, "How to run")
+data/raw/
+
+# Binary database (build product; rebuilt from the published CSVs)
+*.duckdb
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Owner-only material, never part of the public tree
+docs/decisoes.md
+
+# OS and editor files
+.DS_Store
+*.swp

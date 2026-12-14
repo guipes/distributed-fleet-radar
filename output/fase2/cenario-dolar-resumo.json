@@ -1,0 +1,250 @@
+{
+ "base": {
+  "HGPI|2025": {
+   "units": 23,
+   "mw": 1183,
+   "lo": 13985300,
+   "mid": 21498000,
+   "hi": 30679100
+  },
+  "MAJOR|2027": {
+   "units": 15,
+   "mw": 905,
+   "lo": 34687600,
+   "mid": 56020300,
+   "hi": 85346400
+  },
+  "HGPI|2026": {
+   "units": 13,
+   "mw": 374,
+   "lo": 5727800,
+   "mid": 11320200,
+   "hi": 17048000
+  },
+  "MAJOR|2025": {
+   "units": 24,
+   "mw": 866,
+   "lo": 44620800,
+   "mid": 75072200,
+   "hi": 122029600
+  },
+  "HGPI|2027": {
+   "units": 30,
+   "mw": 1707,
+   "lo": 32193200,
+   "mid": 63020800,
+   "hi": 94194000
+  },
+  "MAJOR|2026": {
+   "units": 28,
+   "mw": 1448,
+   "lo": 49516700,
+   "mid": 79817100,
+   "hi": 121343800
+  }
+ },
+ "base_by_class": {
+  "banda_25_50|HGPI": {
+   "units": 10,
+   "mw": 429,
+   "lo": 8590000,
+   "mid": 17180000,
+   "hi": 25770000
+  },
+  "banda_50_75|MAJOR": {
+   "units": 13,
+   "mw": 780,
+   "lo": 46782000,
+   "mid": 77970000,
+   "hi": 124752000
+  },
+  "banda_>=75|HGPI": {
+   "units": 11,
+   "mw": 971,
+   "lo": 8736300,
+   "mid": 9707000,
+   "hi": 12619100
+  },
+  "banda_>=75|MAJOR": {
+   "units": 17,
+   "mw": 1443,
+   "lo": 31752600,
+   "mid": 47628900,
+   "hi": 63505200
+  },
+  "banda_50_75|HGPI": {
+   "units": 28,
+   "mw": 1656,
+   "lo": 33124000,
+   "mid": 66248000,
+   "hi": 99372000
+  },
+  "frame_pesado|MAJOR": {
+   "units": 2,
+   "mw": 113,
+   "lo": 2494800,
+   "mid": 3742200,
+   "hi": 4989600
+  },
+  "banda_25_50|MAJOR": {
+   "units": 17,
+   "mw": 692,
+   "lo": 41496000,
+   "mid": 69160000,
+   "hi": 110656000
+  },
+  "banda_<25|HGPI": {
+   "units": 17,
+   "mw": 208,
+   "lo": 1456000,
+   "mid": 2704000,
+   "hi": 4160000
+  },
+  "banda_<25|MAJOR": {
+   "units": 18,
+   "mw": 191,
+   "lo": 6299700,
+   "mid": 12408500,
+   "hi": 24817000
+  }
+ },
+ "removals_ret_rule": {
+  "events": 0,
+  "units": 0,
+  "mw": 0,
+  "mid": 0
+ },
+ "unprojectable": {
+  "units": 49,
+  "mw": 1539,
+  "missing_hours": 6,
+  "zero_hours": 43
+ },
+ "past_major": {
+  "units": 533,
+  "mw": 23594
+ },
+ "signal_units": {
+  "johnsonville_retired": {
+   "units": 6,
+   "mw": 408,
+   "events_in_window": 0
+  },
+  "johnsonville_kept": {
+   "units": 10,
+   "mw": 680,
+   "events_in_window": 0
+  },
+  "newman_pace": {
+   "units": 2,
+   "mw": 170,
+   "events_in_window": 0
+  }
+ },
+ "peaker": {
+  "peaker_baixo": {
+   "starts_per_year": 75,
+   "eoh_per_start": 10,
+   "by_event_year": {
+    "HGPI|2026": {
+     "units": 39,
+     "mw": 1988,
+     "lo": 34300200,
+     "mid": 65692000,
+     "hi": 97905400
+    },
+    "HGPI|2025": {
+     "units": 17,
+     "mw": 1079,
+     "lo": 11613500,
+     "mid": 16731800,
+     "hi": 23541100
+    },
+    "HGPI|2027": {
+     "units": 7,
+     "mw": 421,
+     "lo": 5607100,
+     "mid": 9167000,
+     "hi": 13238700
+    }
+   },
+   "removed_events": 0,
+   "removed_mid": 0
+  },
+  "peaker_base": {
+   "starts_per_year": 150,
+   "eoh_per_start": 20,
+   "by_event_year": {
+    "HGPI|2027": {
+     "units": 69,
+     "mw": 4854,
+     "lo": 69602300,
+     "mid": 119215000,
+     "hi": 173825100
+    },
+    "HGPI|2025": {
+     "units": 62,
+     "mw": 3449,
+     "lo": 50720800,
+     "mid": 89990800,
+     "hi": 132285200
+    },
+    "HGPI|2026": {
+     "units": 36,
+     "mw": 1965,
+     "lo": 29760200,
+     "mid": 53077900,
+     "hi": 78050700
+    }
+   },
+   "removed_events": 0,
+   "removed_mid": 0
+  },
+  "peaker_alto": {
+   "starts_per_year": 300,
+   "eoh_per_start": 40,
+   "by_event_year": {
+    "HGPI|2026": {
+     "units": 550,
+     "mw": 27100,
+     "lo": 373659800,
+     "mid": 649684300,
+     "hi": 952316700
+    },
+    "HGPI|2025": {
+     "units": 192,
+     "mw": 11609,
+     "lo": 171893700,
+     "mid": 302884900,
+     "hi": 444362200
+    },
+    "MAJOR|2027": {
+     "units": 171,
+     "mw": 10322,
+     "lo": 444147200,
+     "mid": 727794500,
+     "hi": 1135296000
+    },
+    "MAJOR|2026": {
+     "units": 17,
+     "mw": 1079,
+     "lo": 31912200,
+     "mid": 51147100,
+     "hi": 77118800
+    }
+   },
+   "removed_events": 13,
+   "removed_mid": 47090000
+  }
+ },
+ "classification_coverage": {
+  "porte": 1787,
+  "modelo": 125
+ },
+ "crossing_units_base": 133,
+ "peaker_population": {
+  "units": 781,
+  "mw": 40072,
+  "hours_only_events": 42
+ }
+}
