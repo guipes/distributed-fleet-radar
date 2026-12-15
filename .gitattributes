@@ -1,0 +1,5 @@
+# Generated presentation artifacts (built from the Python sources in src/ and scrolly/index.html).
+# Excluded from GitHub language statistics so the repo reads as what it is: a Python project.
+scrolly/standalone.html linguist-generated=true
+scrolly/standalone-full.html linguist-generated=true
+output/fase3/demo-animado.html linguist-generated=true
