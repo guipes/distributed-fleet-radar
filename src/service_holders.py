@@ -46,7 +46,7 @@ FOUND = {
         "https://www.power-technology.com/marketdata/power-plant-profile-georgetown-gas-turbine-power-plant-us/",
         "GlobalData nomeia a AES Indiana como contratada de O&M; a IMPA (co-dona) declara que a Georgetown Plant é operada e mantida pela Indianapolis Power & Light, hoje AES Indiana."),
     "Colorado Bend Energy Center": (
-        "EthosEnergy Group e NAES Corporation", "Independente — O&M",
+        "EthosEnergy Group and NAES Corporation", "Independente — O&M",
         "Serviços de operação e manutenção",
         "https://www.power-technology.com/data-insights/power-plant-profile-colorado-bend-energy-center-us/",
         "GlobalData: 'EthosEnergy Group and NAES were contracted to render operations & maintenance services for the project.'"),

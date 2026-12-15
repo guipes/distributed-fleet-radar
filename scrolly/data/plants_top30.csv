@@ -24,7 +24,7 @@ plant_id,plant_name,state,mw_in_zone,oem,service_holder,service_evidence,source_
 52169,Midway Sunset Cogen,CA,234.0,GE Vernova,GE Vernova (contratos de upgrade),public,https://www.ge.com/news/press-releases/ge-energy-highlight-its-new-evolution-compressor-frame-be-gas-turbines-power-gen
 7759,Georgetown,IN,340.0,GE Vernova,AES Indiana,public,https://www.power-technology.com/marketdata/power-plant-profile-georgetown-gas-turbine-power-plant-us/
 52120,Freeport Energy,TX,189.0,not attributed,,not public,
-56350,Colorado Bend Energy Center,TX,360.0,GE Vernova,EthosEnergy Group e NAES Corporation,public,https://www.power-technology.com/data-insights/power-plant-profile-colorado-bend-energy-center-us/
+56350,Colorado Bend Energy Center,TX,360.0,GE Vernova,EthosEnergy Group and NAES Corporation,public,https://www.power-technology.com/data-insights/power-plant-profile-colorado-bend-energy-center-us/
 55718,Dean,MI,357.6,GE Vernova,,not public,https://www.deq.state.mi.us/aps/downloads/SRN/B2796/B2796_SAR_20230725.pdf
 6120,Whitehorn,WA,169.2,GE Vernova,,not public,https://nwcleanairwa.gov/wp-content/uploads/2025/10/PSE-Whitehorn-AOP-012R4M2.pdf
 10692,ExxonMobil Baytown Turbine,TX,218.0,not attributed,,not public,
