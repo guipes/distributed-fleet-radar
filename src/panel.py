@@ -79,16 +79,16 @@ plant_signal = dict(zip(signals.loc[signals["scope"] == "planta", "plant"],
                         signals.loc[signals["scope"] == "planta", "signal_type"]))
 
 st.set_page_config(page_title="Distributed Fleet Radar", layout="wide")
-st.title("Distributed Fleet Radar — América do Norte")
-st.caption("Fontes: EIA-860 2024 e EIA-923 2024 (geração), atribuição de fabricante "
-           "por fontes públicas citadas e registro de sinais futuros. Zonas por horas "
-           "são ESTIMATIVA (docs/service-window.md), não previsão por unidade.")
+st.title("Distributed Fleet Radar — United States")
+st.caption("Sources: EIA-860 2024 and EIA-923 2024 (generation), manufacturer attribution "
+           "from cited public sources and the forward signals record. Hour zones "
+           "are an ESTIMATE (docs/service-window.md), not a per-unit forecast.")
 
 c1, c2, c3, c4 = st.columns(4)
-c1.metric("Unidades", f"{len(units):,}")
-c2.metric("Plantas", f"{units['plant_id'].nunique():,}")
-c3.metric("Capacidade", f"{units['nameplate_mw'].sum() / 1000:.1f} GW")
-c4.metric("Zona de decisão por horas (H2/H3)",
+c1.metric("Units", f"{len(units):,}")
+c2.metric("Plants", f"{units['plant_id'].nunique():,}")
+c3.metric("Capacity", f"{units['nameplate_mw'].sum() / 1000:.1f} GW")
+c4.metric("Decision zone by hours (H2/H3)",
           f"{len(hot):,} un · {hot['nameplate_mw'].sum() / 1000:.1f} GW")
 
 ret = units.dropna(subset=["planned_retirement_year"])
@@ -96,14 +96,14 @@ attributed = hot.dropna(subset=["manufacturer"])
 siemens_mw = attributed.loc[attributed["siemens_fleet"] == True, "nameplate_mw"].sum()  # noqa: E712
 under_signal = hot[hot["plant_name"].isin(plant_signal)]
 d1, d2, d3, d4 = st.columns(4)
-d1.metric("Aposentadorias anunciadas", f"{len(ret)} un · {ret['nameplate_mw'].sum():,.0f} MW")
-d2.metric("MW quentes com fabricante atribuído",
+d1.metric("Announced retirements", f"{len(ret)} un · {ret['nameplate_mw'].sum():,.0f} MW")
+d2.metric("Hot MW with attributed manufacturer",
           f"{attributed['nameplate_mw'].sum():,.0f} MW "
           f"({attributed['nameplate_mw'].sum() / hot['nameplate_mw'].sum():.0%})")
-d3.metric("Frota Siemens identificada (quente)", f"{siemens_mw:,.0f} MW")
-d4.metric("Unidades quentes sob sinal de planta", f"{len(under_signal)}")
+d3.metric("Identified Siemens fleet (hot)", f"{siemens_mw:,.0f} MW")
+d4.metric("Hot units under a plant signal", f"{len(under_signal)}")
 
-st.subheader("Onde a frota está")
+st.subheader("Where the fleet is")
 plants = (units.dropna(subset=["latitude", "longitude"])
           .groupby("plant_id")
           .agg(lat=("latitude", "mean"), lon=("longitude", "mean"),
@@ -111,74 +111,74 @@ plants = (units.dropna(subset=["latitude", "longitude"])
           .reset_index())
 st.map(plants, size="nameplate_mw")
 
-st.subheader("Idade vs horas — a zona de decisão muda quando o uso entra na conta")
+st.subheader("Age vs hours — the decision zone changes when use enters the account")
 left, right = st.columns(2)
 with left:
-    st.markdown("**Por idade (proxy original)**")
+    st.markdown("**By age (original proxy)**")
     z = (units.groupby("age_zone")
-         .agg(unidades=("generator_id", "count"), mw=("nameplate_mw", "sum"))
+         .agg(units=("generator_id", "count"), mw=("nameplate_mw", "sum"))
          .round(0).reset_index())
     st.dataframe(z, width="stretch", hide_index=True)
 with right:
-    st.markdown("**Por horas estimadas, EOH (EIA-923)**")
+    st.markdown("**By estimated hours, EOH (EIA-923)**")
     h = (units.groupby("eoh_zone")
-         .agg(unidades=("generator_id", "count"), mw=("nameplate_mw", "sum"))
+         .agg(units=("generator_id", "count"), mw=("nameplate_mw", "sum"))
          .round(0).reset_index())
     st.dataframe(h, width="stretch", hide_index=True)
 leave = units[units["in_age_decision"] & ~units["in_hot"]]
 enter = units[~units["in_age_decision"] & units["in_hot"]]
-st.caption(f"{len(leave)} unidades são velhas no papel mas leves em horas (peakers) e saem da "
-           f"zona; {len(enter)} são novas no papel mas pesadas em horas (cogeração e regime "
-           f"intermediário) e entram. A leitura por idade superestimava a frota em decisão.")
+st.caption(f"{len(leave)} units are old on paper but light in hours (peakers) and leave the "
+           f"zone; {len(enter)} are new on paper but heavy in hours (cogeneration and "
+           f"mid-merit operation) and enter. The age reading overstated the fleet in decision.")
 
-st.subheader("Zona de decisão por horas — estados e grupos")
+st.subheader("Decision zone by hours — states and groups")
 left, right = st.columns(2)
 with left:
-    st.markdown("**Por estado (top 15)**")
+    st.markdown("**By state (top 15)**")
     by_state = (hot.groupby("state")
-                .agg(unidades=("generator_id", "count"), mw=("nameplate_mw", "sum"))
+                .agg(units=("generator_id", "count"), mw=("nameplate_mw", "sum"))
                 .sort_values("mw", ascending=False).head(15).round(0).reset_index())
     st.dataframe(by_state, width="stretch", hide_index=True)
 with right:
-    st.markdown("**Grupos por prioridade (peso da zona × MW)**")
+    st.markdown("**Groups by priority (zone weight × MW)**")
     by_group = (hot.groupby("operator_group")
-                .agg(unidades=("generator_id", "count"), mw=("nameplate_mw", "sum"),
-                     idade_media=("age_years", "mean"), score=("priority_h", "sum"))
+                .agg(units=("generator_id", "count"), mw=("nameplate_mw", "sum"),
+                     avg_age=("age_years", "mean"), score=("priority_h", "sum"))
                 .sort_values("score", ascending=False).head(20).round(1).reset_index())
     st.dataframe(by_group, width="stretch", hide_index=True)
 
-st.subheader("Fabricante — tranches 1 e 2 (top 30 plantas do ranking)")
+st.subheader("Manufacturer — tranches 1 and 2 (top 30 plants of the ranking)")
 man = (attributed.groupby("manufacturer")
-       .agg(unidades=("generator_id", "count"), mw=("nameplate_mw", "sum"))
+       .agg(units=("generator_id", "count"), mw=("nameplate_mw", "sum"))
        .sort_values("mw", ascending=False).round(0).reset_index())
 st.dataframe(man, width="stretch", hide_index=True)
-st.caption("Atribuição só com fonte pública citada (data/processed/plant_attribution.csv). "
-           "Cobertura parcial é deliberada: planta pesquisada sem fonte fica não atribuída.")
+st.caption("Attribution only with a cited public source (data/processed/plant_attribution.csv). "
+           "Partial coverage is deliberate: a researched plant without a source stays not attributed.")
 not_att = att_ref[att_ref["status"] == "pesquisada, nao atribuida"]
 if len(not_att):
-    with st.expander(f"Pesquisadas e não atribuídas ({len(not_att)}) — motivos"):
+    with st.expander(f"Researched and not attributed ({len(not_att)}) — reasons"):
         for _, r in not_att.iterrows():
             st.markdown(f"**{r['plant_name']}** — {r['note']}")
 
-st.subheader("Sinais futuros — a camada que reclassifica")
+st.subheader("Forward signals — the layer that reclassifies")
 st.dataframe(signals[["scope", "group", "plant", "signal_type", "horizon"]],
              width="stretch", hide_index=True)
 labels = [f"{r['scope']} · {r['plant'] or r['group']} · {r['signal_type']}"
           for _, r in signals.iterrows()]
-choice = st.selectbox("Ler um sinal", labels)
+choice = st.selectbox("Read a signal", labels)
 row = signals.iloc[labels.index(choice)]
-st.markdown(f"**O que é:** {row['description']}")
-st.markdown(f"**Implicação:** {row['implication']}")
-st.markdown(f"Fonte: {row['source']}")
+st.markdown(f"**What it is:** {row['description']}")
+st.markdown(f"**Implication:** {row['implication']}")
+st.markdown(f"Source: {row['source']}")
 
-st.subheader("Aposentadorias anunciadas no EIA-860")
+st.subheader("Announced retirements in EIA-860")
 by_year = (ret.groupby("planned_retirement_year")
-           .agg(unidades=("generator_id", "count"), mw=("nameplate_mw", "sum"))
+           .agg(units=("generator_id", "count"), mw=("nameplate_mw", "sum"))
            .round(0).reset_index())
 st.dataframe(by_year, width="stretch", hide_index=True)
 
-st.subheader("Explorar por grupo")
-group = st.selectbox("Grupo", sorted(units["operator_group"].unique()))
+st.subheader("Explore by group")
+group = st.selectbox("Group", sorted(units["operator_group"].unique()))
 sub = units[units["operator_group"] == group].sort_values("priority_h", ascending=False)
 st.dataframe(
     sub[["plant_name", "state", "generator_id", "nameplate_mw", "operating_year",
@@ -186,29 +186,29 @@ st.dataframe(
          "majority_owner", "manufacturer", "planned_retirement_year"]],
     width="stretch", hide_index=True)
 
-st.subheader("Explorar por planta")
+st.subheader("Explore by plant")
 plant_order = (hot.groupby("plant_name")["priority_h"].sum()
                .sort_values(ascending=False).index.tolist())
 all_plants = sorted(units["plant_name"].unique())
-plant = st.selectbox("Planta", plant_order + [p for p in all_plants if p not in plant_order])
+plant = st.selectbox("Plant", plant_order + [p for p in all_plants if p not in plant_order])
 psub = units[units["plant_name"] == plant].sort_values("priority_h", ascending=False)
 ref = att_ref[att_ref["plant_name"] == plant]
 if len(ref):
     r = ref.iloc[0]
     if r["status"] == "atribuida":
-        st.markdown(f"**Fabricante:** {r['manufacturer']} — {r['model']} "
-                    f"(confiança {r['confidence']}). {r['note']}")
+        st.markdown(f"**Manufacturer:** {r['manufacturer']} — {r['model']} "
+                    f"(confidence {r['confidence']}). {r['note']}")
     else:
-        st.markdown(f"**Fabricante:** pesquisada, não atribuída. {r['note']}")
+        st.markdown(f"**Manufacturer:** researched, not attributed. {r['note']}")
 if plant in plant_signal:
     srow = signals[(signals["scope"] == "planta") & (signals["plant"] == plant)].iloc[0]
-    st.markdown(f"**Sinal:** {srow['signal_type']} — {srow['implication']}")
+    st.markdown(f"**Signal:** {srow['signal_type']} — {srow['implication']}")
 if plant in service_by_plant:
     s = service_by_plant[plant]
     if s["status"] in ("localizado", "evidencia parcial"):
-        st.markdown(f"**Serviço hoje:** {s['service_holder']} ({s['holder_type']}). {s['note']}")
+        st.markdown(f"**Service today:** {s['service_holder']} ({s['holder_type']}). {s['note']}")
     else:
-        st.markdown("**Serviço hoje:** detentor não localizado em fonte pública.")
+        st.markdown("**Service today:** holder not located in a public source.")
 st.dataframe(
     psub[["generator_id", "operator_group", "nameplate_mw", "operating_year",
           "age_years", "capacity_factor_2024", "est_eoh", "eoh_zone",

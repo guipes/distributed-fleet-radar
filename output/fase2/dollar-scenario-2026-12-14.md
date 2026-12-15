@@ -8,7 +8,7 @@
 > commercial conversation. It does not serve as a forecast, a budget or a fact about
 > any individual unit.
 >
-> Built on 14 December 2026, by the method defined by Guilherme.
+> Built on 14 December 2026, by the method defined in section 1.
 > Code: `src/build_cenario_dolar.py`. Unit-by-unit projection:
 > `output/fase2/cenario-dolar-projecao.csv` (every aggregate in this document
 > can be re-derived from it). Unit base:

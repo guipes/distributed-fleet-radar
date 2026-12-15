@@ -1,11 +1,9 @@
 """
 Animated demo v2 — rebuilt from scratch (decision of 2026-12-14).
 
-Guilherme judged v1 "very bad" in every dimension: it did not tell
-the story, amateur visual with a prototype look, fast and confusing
-animation — "a bunch of circles that say absolutely nothing".
-
-This version changes the design, not the data:
+The first demo version was replaced on 2026-12-14: its dot-field
+design did not carry the argument, and its pace and finish read as a
+prototype. This version changes the design, not the data:
 - No dot field as the main device. Each scene has ONE
   legible form that carries the fact: tile map by state, before/after
   waterfall, milestone ruler, timeline, scenario bars,

@@ -30,21 +30,21 @@ VIEWS = {
     "attribution": BASE / "data" / "processed" / "plant_attribution.csv",
 }
 
-SCHEMA_DOC = """Tabelas disponíveis (somente leitura):
+SCHEMA_DOC = """Available tables (read-only):
 - units(plant_id, generator_id, plant_name, state, operator_legal_name, operator_group,
   prime_mover, nameplate_mw, operating_year, age_years, planned_retirement_year,
   majority_owner, capacity_factor_2024, cf_capped, est_eoh, eoh_zone, age_zone,
   peaker_flag)
-  eoh_zone: H0 <16k horas, H1 16-32k, H2 32-48k, H3 >=48k. Leitura publicada
-  (14 dez 2026) em duas faixas de marco sobre est_eoh: >=24k (seção quente,
-  790 unidades) e >=48k (overhaul maior, 533); o corte único de 32k (H2/H3)
-  foi aposentado como zona e H2/H3 resta como conjunto quente pesquisado.
-  cf_capped: CF bruto passou de 1,0 e foi limitado ao teto; nessas unidades
-  est_eoh é um teto (idade x 8.760). peaker_flag: Z2/Z3 com est_eoh <24k,
-  desgaste por partidas não medido.
-  age_zone: Z0 0-11, Z1 12-20, Z2 21-30, Z3 31+ anos.
-- hot_units: mesmas colunas de units, só as unidades em H2/H3, mais manufacturer,
-  model, confidence, siemens_fleet (true = frota Siemens/Westinghouse), status.
+  eoh_zone: H0 <16k hours, H1 16-32k, H2 32-48k, H3 >=48k. Published reading
+  (14 Dec 2026) in two milestone bands over est_eoh: >=24k (hot gas path,
+  790 units) and >=48k (major overhaul, 533); the single 32k cut (H2/H3)
+  was retired as a zone and H2/H3 remains as the researched hot set.
+  cf_capped: raw CF passed 1.0 and was clipped at the ceiling; in these units
+  est_eoh is a ceiling (age x 8,760). peaker_flag: Z2/Z3 with est_eoh <24k,
+  wear from starts not measured.
+  age_zone: Z0 0-11, Z1 12-20, Z2 21-30, Z3 31+ years.
+- hot_units: same columns as units, only the units in H2/H3, plus manufacturer,
+  model, confidence, siemens_fleet (true = Siemens/Westinghouse fleet), status.
 - signals(scope, group, plant, signal_type, description, horizon, source, implication)
 - service_holders(plant_id, plant_name, operator_group, service_holder, holder_type,
   scope, source_url, note, status, researched_on)
@@ -67,15 +67,15 @@ def validate_sql(sql: str) -> str:
     """Guardrail: accepts a single SELECT query over the known views."""
     s = sql.strip().rstrip(";")
     if ";" in s:
-        raise ValueError("uma única consulta por vez")
+        raise ValueError("one query at a time")
     if not re.match(r"(?is)^\s*(select|with)\b", s):
-        raise ValueError("só SELECT é permitido")
+        raise ValueError("only SELECT is allowed")
     if _FORBIDDEN.search(s):
-        raise ValueError("comando fora do escopo de leitura detectado")
+        raise ValueError("command outside the read scope detected")
     used = set(re.findall(r"(?i)\bfrom\s+([a-z_]+)|\bjoin\s+([a-z_]+)", s))
     tables = {t for pair in used for t in pair if t}
     ctes = {m.lower() for m in re.findall(r"(?i)\b([a-z_][a-z0-9_]*)\s+as\s*\(", s)}
     unknown = tables - set(VIEWS) - ctes
     if unknown:
-        raise ValueError(f"tabelas fora das views permitidas: {sorted(unknown)}")
+        raise ValueError(f"tables outside the allowed views: {sorted(unknown)}")
     return s

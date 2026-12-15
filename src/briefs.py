@@ -48,6 +48,11 @@ def plant_brief(con, plant_id: int) -> str:
         f"**Milestone tiers of the plant (all {len(all_units)} units):** {n_tier1} with 24,000 "
         f"estimated EOH or more (hot gas path) · {n_tier2} with 48,000 or more (major overhaul). "
         f"Reading of 14 Dec 2026, docs/service-window.md.",
+    ]
+    if len(sig):
+        s0 = sig.iloc[0]
+        lines.append(f"**Plant signal:** {s0['signal_type']} ({s0['horizon']}).")
+    lines += [
         "",
         "## Units",
         "",

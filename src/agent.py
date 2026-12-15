@@ -50,19 +50,19 @@ def get_llm():
         return ChatOpenAI(model=os.environ.get("FLEET_RADAR_MODEL", "gpt-4o"),
                           temperature=0)
     raise RuntimeError(
-        "Nenhuma chave de LLM no ambiente (ANTHROPIC_API_KEY ou OPENAI_API_KEY). "
-        "O agente precisa de uma para gerar SQL; o restante da fase 3 roda sem ela.")
+        "No LLM key in the environment (ANTHROPIC_API_KEY or OPENAI_API_KEY). "
+        "The agent needs one to generate SQL; the rest of phase 3 runs without it.")
 
 
 def node_generate(state: State) -> State:
     llm = get_llm()
-    feedback = f"\nA tentativa anterior falhou: {state['error']}. Corrija o SQL." if state.get("error") else ""
+    feedback = f"\nThe previous attempt failed: {state['error']}. Fix the SQL." if state.get("error") else ""
     prompt = (
-        "Você gera SQL DuckDB para responder perguntas sobre uma frota de turbinas a gás.\n"
+        "You generate DuckDB SQL to answer questions about a gas turbine fleet.\n"
         f"{SCHEMA_DOC}\n"
-        "Regras: uma única consulta SELECT; responda só com o SQL, sem markdown; "
-        "arredonde somas de MW com ROUND(...,0) quando a pergunta pedir totais.\n"
-        f"Pergunta: {state['question']}{feedback}")
+        "Rules: a single SELECT query; answer with the SQL only, no markdown; "
+        "round MW sums with ROUND(...,0) when the question asks for totals.\n"
+        f"Question: {state['question']}{feedback}")
     sql = llm.invoke(prompt).content.strip().strip("`").removeprefix("sql").strip()
     return {"sql": sql, "attempts": state.get("attempts", 0) + 1}
 
@@ -71,7 +71,7 @@ def node_validate(state: State) -> State:
     try:
         return {"sql": validate_sql(state["sql"]), "error": ""}
     except ValueError as e:
-        return {"error": f"SQL rejeitado pelos guardrails: {e}"}
+        return {"error": f"SQL rejected by the guardrails: {e}"}
 
 
 def node_execute(state: State) -> State:
@@ -80,7 +80,7 @@ def node_execute(state: State) -> State:
         df = con.execute(state["sql"]).df()
         return {"result_text": df.to_string(index=False)[:4000], "error": ""}
     except Exception as e:  # execution error goes back to the generator once
-        return {"error": f"Erro ao executar: {e}"}
+        return {"error": f"Execution error: {e}"}
 
 
 def route_after_validate(state: State) -> str:
@@ -98,12 +98,12 @@ def route_after_execute(state: State) -> str:
 def node_compose(state: State) -> State:
     llm = get_llm()
     prompt = (
-        "Responda à pergunta usando SOMENTE os números do resultado da consulta. "
-        "Responda no idioma da pergunta, em no máximo 4 frases, citando os valores "
-        "exatos do resultado (com a mesma ordem de grandeza e unidade). Se o resultado "
-        "estiver vazio, diga que a base não traz esse dado.\n"
-        f"Pergunta: {state['question']}\nSQL executado: {state['sql']}\n"
-        f"Resultado:\n{state['result_text']}")
+        "Answer the question using ONLY the numbers from the query result. "
+        "Answer in the language of the question, in at most 4 sentences, citing the "
+        "exact values from the result (with the same order of magnitude and unit). If the result "
+        "is empty, say that the base does not carry that data.\n"
+        f"Question: {state['question']}\nSQL executed: {state['sql']}\n"
+        f"Result:\n{state['result_text']}")
     return {"answer": llm.invoke(prompt).content.strip()}
 
 
@@ -133,7 +133,7 @@ def node_verify(state: State) -> State:
 
 
 def node_fail(state: State) -> State:
-    return {"answer": f"O agente não conseguiu responder com segurança. Motivo: {state.get('error')}",
+    return {"answer": f"The agent could not answer safely. Reason: {state.get('error')}",
             "grounded": False}
 
 
@@ -173,14 +173,14 @@ def self_test() -> None:
     for sql in bad:
         try:
             validate_sql(sql)
-            raise AssertionError(f"guardrail deixou passar: {sql}")
+            raise AssertionError(f"guardrail let through: {sql}")
         except ValueError:
             pass
     con = connect()
     n = con.execute("SELECT COUNT(*) FROM hot_units").fetchone()[0]
     assert n == 695, n
-    print("self-test ok: guardrails aceitam SELECT válido, rejeitam escrita e "
-          "tabelas fora das views; execução confere (695 unidades quentes).")
+    print("self-test ok: guardrails accept a valid SELECT, reject writes and "
+          "tables outside the views; execution checks out (695 hot units).")
 
 
 if __name__ == "__main__":
@@ -189,10 +189,10 @@ if __name__ == "__main__":
     elif len(sys.argv) > 1:
         out = ask(" ".join(sys.argv[1:]))
         print(f"SQL: {out.get('sql')}")
-        print(f"Resultado:\n{out.get('result_text', '')}")
-        print(f"\nResposta: {out.get('answer')}")
-        print(f"Aterrada nos dados: {out.get('grounded')}"
-              + (f" (números sem lastro: {out.get('ungrounded_numbers')})"
+        print(f"Result:\n{out.get('result_text', '')}")
+        print(f"\nAnswer: {out.get('answer')}")
+        print(f"Grounded in the data: {out.get('grounded')}"
+              + (f" (ungrounded numbers: {out.get('ungrounded_numbers')})"
                  if out.get("ungrounded_numbers") else ""))
     else:
         print(__doc__)

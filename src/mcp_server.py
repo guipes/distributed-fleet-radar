@@ -16,7 +16,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from db import connect, validate_sql  # noqa: E402
 from briefs import group_brief, plant_brief  # noqa: E402
-try:  # mcp 2.x: FastMCP virou MCPServer
+try:  # mcp 2.x: FastMCP became MCPServer
     from mcp.server.mcpserver import MCPServer as _Server
 except ImportError:  # mcp 1.x
     from mcp.server.fastmcp import FastMCP as _Server
@@ -38,10 +38,10 @@ def fleet_summary() -> str:
                       "WHERE status='atribuida'").fetchone()
     sie = con.execute("SELECT ROUND(SUM(nameplate_mw),0) FROM hot_units "
                       "WHERE siemens_fleet = true").fetchone()
-    return (f"Frota Distributed (EIA-860/923 2024): {total[0]} unidades, {total[1]} plantas, "
-            f"{total[2]} GW. Zona de decisão por horas (H2/H3): {hot[0]} unidades, {hot[1]:,.0f} MW. "
-            f"Aposentadorias anunciadas: {ret[0]} unidades, {ret[1]:,.0f} MW. "
-            f"MW quentes com fabricante atribuído: {att[0]:,.0f}. Frota Siemens identificada: {sie[0]:,.0f} MW.")
+    return (f"Distributed fleet (EIA-860/923 2024): {total[0]} units, {total[1]} plants, "
+            f"{total[2]} GW. Decision zone by hours (H2/H3): {hot[0]} units, {hot[1]:,.0f} MW. "
+            f"Announced retirements: {ret[0]} units, {ret[1]:,.0f} MW. "
+            f"Hot MW with attributed manufacturer: {att[0]:,.0f}. Identified Siemens fleet: {sie[0]:,.0f} MW.")
 
 
 @mcp.tool()
@@ -53,7 +53,7 @@ def group_ranking(limit: int = 10) -> str:
         "SELECT operator_group, COUNT(*) units, ROUND(SUM(nameplate_mw),0) mw, "
         "ROUND(SUM(nameplate_mw * CASE eoh_zone WHEN 'H2' THEN 2 ELSE 3 END),0) score "
         "FROM hot_units GROUP BY 1 ORDER BY 4 DESC LIMIT ?", [limit]).fetchall()
-    return "\n".join(f"{g}: {u} unidades, {mw:,.0f} MW, score {s:,.0f}"
+    return "\n".join(f"{g}: {u} units, {mw:,.0f} MW, score {s:,.0f}"
                      for g, u, mw, s in rows)
 
 
@@ -70,7 +70,7 @@ def brief(plant_or_group: str) -> str:
                       [plant_or_group]).fetchone()
     if hit:
         return group_brief(con, plant_or_group)
-    return f"'{plant_or_group}' não encontrado entre plantas com unidades quentes nem grupos."
+    return f"'{plant_or_group}' not found among plants with hot units or groups."
 
 
 @mcp.tool()

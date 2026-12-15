@@ -24,11 +24,11 @@ F2 = BASE / "output" / "fase2"
 # plant_name -> (manufacturer, model, confidence, siemens_fleet, source, note)
 ATTRIBUTIONS_T1 = {
     "Johnsonville": (
-        "GE Vernova", "Frame legado, ciclo simples (classe MS7001B)", "media", False,
+        "GE Vernova", "Legacy frame, simple cycle (MS7001B class)", "media", False,
         "https://www.turbomachinerymag.com/view/tva-s-grid-transformation-pairs-solar-and-natural-gas-to-phase-out-coal",
         "Fonte descreve 20 turbinas GE de ciclo simples (1.269 MW) operando desde 1975; as 16 unidades em H2/H3 da base são todas de 1975, ~68 MW. Fabricante certo; modelo inferido de capacidade e época."),
     "Midland Cogeneration Venture": (
-        "ABB (legado Alstom)", "GT11N / 11NM", "alta", False,
+        "ABB (Alstom legacy)", "GT11N / 11NM", "alta", False,
         "https://www.capitalpower.com/media/media_releases/capital-power-and-manulife-investment-management-announce-the-acquisition-of-the-midland-cogeneration-facility-in-the-united-states/",
         "12 turbinas ABB 11N (a nota da Capital Power diz 'GE Type 11 NMC', mas as fontes técnicas e o contrato de manutenção 'MCV 11NM' mostram máquina ABB com serviços historicamente prestados pela GE: caso clássico de serviço em frota de terceiro)."),
     "T H Wharton": (
@@ -164,9 +164,9 @@ ATTRIBUTIONS_T3 = {
         "https://www.industrialinfo.com/news/article.jsp?newsitemID=45482",
         "Projeto peaking de Leon Creek concluido em abril/maio de 2004 descrito como quatro GE LM6000 SPRINT de 45 MW: as CGT1-CGT4 da base (57,4 MW de placa, 46 MW liquidos, 2004)."),
     "Woodsdale": (
-        "ABB (legado Alstom)", "GT11N", "media", False,
+        "ABB (Alstom legacy)", "GT11N", "media", False,
         "http://askthegrid.com/assets/facilities/woodsdale",
-        "Pagina da planta (571,8 MW, 6 unidades de 95,3 MW, EIA 7158) registra, a partir de relatorio da Duke Energy de 2017, a conversao das seis turbinas GT11N de Woodsdale para oleo n. 2 como combustivel secundario. O escopo GT2-GT6 esta contido nessas seis unidades identicas; GT11N e o modelo ABB de legado Alstom."),
+        "Pagina da planta (571,8 MW, 6 unidades de 95,3 MW, EIA 7158) registra, a partir de relatorio da Duke Energy de 2017, a conversao das seis turbinas GT11N de Woodsdale para oleo n. 2 como combustivel secundario. O escopo GT2-GT6 esta contido nessas seis unidades identicas; GT11N e o modelo ABB (Alstom legacy)."),
     "Redding Power": (
         "Siemens Energy", "SGT-800", "alta", True,
         "https://records.ci.redding.ca.us/Public/DocView.aspx?dbid=0&id=258397&repo=General",

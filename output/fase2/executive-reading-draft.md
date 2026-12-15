@@ -1,6 +1,6 @@
 # Executive reading of the base — DRAFT v2 (12 December 2026)
 
-Draft rewritten over the final numbers of the four enrichment layers, for Guilherme to rewrite in his own words. It replaces v1, which told the story by age only. Numbers from the governed base (EIA-860 and EIA-923, year 2024); accumulated hours are an ESTIMATE with a declared assumption, per docs/service-window.md.
+Draft rewritten over the final numbers of the four enrichment layers. It replaces v1, which told the story by age only. Numbers from the governed base (EIA-860 and EIA-923, year 2024); accumulated hours are an ESTIMATE with a declared assumption, per docs/service-window.md.
 
 ## The addressable fleet
 

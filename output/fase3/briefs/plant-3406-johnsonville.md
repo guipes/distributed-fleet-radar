@@ -3,6 +3,7 @@
 **Operator:** Tennessee Valley Authority · **Majority owner (hot units):** Tennessee Valley Authority
 **Units in the researched hot set (H2/H3):** 16 · **Capacity:** 1,088 MW · **Average age:** 49 years · **Average capacity factor 2024:** 0.09
 **Milestone tiers of the plant (all 20 units):** 16 with 24,000 estimated EOH or more (hot gas path) · 0 with 48,000 or more (major overhaul). Reading of 14 Dec 2026, docs/service-window.md.
+**Plant signal:** retirement partially reversed: 6 retired, 10 kept in operation (decision of 7 Nov 2025; continued operation with no defined deadline). Under TVA's Final Environmental Assessment and FONSI of 7 Nov 2025, units 1-10 continue in operation until further notice, preserving ~650 MW; the remaining 6 units were retired in 2025.
 
 ## Units
 

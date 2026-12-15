@@ -1,6 +1,6 @@
 # Distributed Fleet Radar
 
-A governed database of the North American distributed gas turbine fleet,
+A governed database of the U.S. distributed gas turbine fleet,
 built entirely from public sources (EIA Form 860 and EIA Form 923, 2024),
 with a service-window method, a manufacturer attribution layer, a forward
 signals layer, an interactive panel, plant and group briefs, and a
@@ -166,7 +166,5 @@ products disagree, that is a bug, not an interpretation.
 
 ## License
 
-TODO: the repository owner has not yet chosen a license for this
-project. Until one is added, treat the code and documents as
-all-rights-reserved by the owner. The underlying fleet data derives
+MIT License — see [LICENSE](LICENSE). The underlying fleet data derives
 from U.S. EIA public releases.

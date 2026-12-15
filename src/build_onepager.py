@@ -103,7 +103,7 @@ def main() -> None:
     y -= 6.2 * mm
     c.setFillColor(HexColor("#3e3a52"))
     c.setFont("Helvetica-Oblique", 9.8)
-    c.drawString(ML, y, "The North American distributed gas turbine fleet, mapped whole, "
+    c.drawString(ML, y, "The U.S. distributed gas turbine fleet, mapped whole, "
                         "and what it says about the service market")
     y -= 3.4 * mm
     c.setStrokeColor(BLUE)
@@ -153,10 +153,12 @@ def main() -> None:
                 "247 units the majority owner is not the operator: the commercial target of a service "
                 "decision may be the owner.", CW)
     y = finding(c, ML, y, "3", "The high-hours fleet is mostly competitor fleet",
-                "At the top 30 plants, researched one by one with cited sources, 30% of the MW in the "
-                "high-hours bands have an attributed manufacturer: 125 units, 9,623 MW. Siemens is the minority: 8 units, "
+                "At the top 30 plants, researched one by one with cited sources, 80% of the researched "
+                "MW has an attributed manufacturer: 126 units, 9,663 MW of 12,011 MW researched. "
+                "Fleetwide the coverage is thinner: 40.0% of the MW at or past the 24,000-hour mark "
+                "(211 units, 15,259 MW) and 32.7% past the 48,000-hour mark. Siemens is the minority: 8 units, "
                 "710 MW, all inherited Westinghouse W501s (Clark, Newman, Comanche, the first PACE "
-                "plant, 1973). The rest is GE Vernova (105 units, 7,868 MW) and ABB, Alstom legacy "
+                "plant, 1973). The rest is GE Vernova (106 units, 7,908 MW) and ABB, Alstom legacy "
                 "(12 units, 1,045 MW). Capturing service on third-party fleet is not a niche in this "
                 "market; it is the market.", CW)
     y = finding(c, ML, y, "4", "The contest for service is already on",

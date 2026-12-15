@@ -3,7 +3,7 @@ Dollar SCENARIO (2026-12-14) — value of the maintenance events that cross
 the milestones of 24,000 EOH (hot gas path inspection) and 48,000 EOH (major
 overhaul) in the 3 years following the data year (2025, 2026, 2027).
 
-Method defined by Guilherme: event x crossing year x nameplate MW x
+Method: event x crossing year x nameplate MW x
 $/kW of the class, low/base/high ranges with a public source per $/kW, retirement
 adjustments removed, peakers in a separate scenario with a starts
 weight. This is a labelled SCENARIO, not measured data.
